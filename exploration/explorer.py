@@ -18,9 +18,11 @@ That limit cannot stop the robot while Bluetooth is down, and it may keep drivin
 the floor on all sides and keep an adult within reach.
 """
 import argparse
+import cmath
 from collections import deque
 import datetime
 import hashlib
+import heapq
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
@@ -36,7 +38,9 @@ HERE = Path(__file__).resolve().parent
 # Prefer the driver of this repository to an installed one. It needs no ROS.
 if (HERE.parent / 'wonder_dash_driver').is_dir():
     sys.path.insert(0, str(HERE.parent / 'wonder_dash_driver'))
+sys.path.insert(0, str(HERE))
 
+from phone_map import distance_to_line, Sight  # noqa: E402, I100
 from wonder_dash_driver import protocol  # noqa: E402
 from wonder_dash_driver.ble import BleLink  # noqa: E402
 from wonder_dash_driver.fake import FakeDash  # noqa: E402
@@ -44,6 +48,7 @@ from wonder_dash_driver.link import EventKind  # noqa: E402
 
 # Steering, as in the run of 2026-12-26.
 CELL = 0.05               # m, side of a map cell
+REACHED = 0.08            # m from a goal at which it counts as reached
 SPEED = 0.12              # m/s asked for; about 0.10 driven
 TURN = 0.7                # rad/s asked for; about 0.4 turned, because of SCALES
 # That run used an older driver with these scales. Its scale for turning was wrong, so the robot
@@ -55,6 +60,11 @@ IR_AVOID = 100            # above this the robot backs away
 # Measured in that run. Used only by the rule 'soonest'.
 DRIVE_SPEED = 0.104       # m/s
 TURN_SPEED = 0.39         # rad/s
+# Used only with --avoid.
+CLEARANCE = 0.18          # m from the robot's middle to an obstacle: 0.09 robot, 0.09 error
+TRIED = 8                 # goals behind obstacles that are looked at closely, to save time
+CAMERA_SILENCE = 1.0      # s without a searched picture or a phone position; then the run ends
+CAMERA_WAIT = 20.0        # s to wait for the first picture before the robot moves
 
 # The map follows from the floor.
 WALL_MARGIN = 0.25        # m from the limit to the wall: half the robot, stopping, some error
@@ -105,6 +115,7 @@ class Grid:
         half = int((self.limit - LIMIT_MARGIN) / CELL + 1e-6)
         self.bound, self.size = round(half * CELL, 3), 2 * half
         self.cells = [[0] * self.size for _ in range(self.size)]
+        self.discs = []                  # obstacles with a tag: (x, y, radius, number)
 
     def cell_of(self, x, y):
         return int((x + self.bound) / CELL), int((y + self.bound) / CELL)
@@ -146,6 +157,81 @@ class Grid:
                 best, least = goal, cost
         return best
 
+    # With --avoid: ways around the obstacles that carry a tag.
+
+    def clear(self, a, b):
+        """Return whether the robot can drive straight from a to b and keep its distance."""
+        a, b = complex(*a), complex(*b)
+        for x, y, radius, _ in self.discs:
+            keep = min(radius + CLEARANCE, abs(complex(x, y) - a))     # if nearer, it may leave
+            if distance_to_line(complex(x, y), a, b) < keep - 0.005:
+                return False
+        return True
+
+    def ways(self, start):
+        """Return for each cell that can be reached: length of the way, and the cell before."""
+        discs = [((x, y), radius + CLEARANCE) for x, y, radius, _ in self.discs]
+        found, close, queue = {}, {}, [(0.0, self.cell_of(*start), None)]
+        while queue:
+            length, cell, before = heapq.heappop(queue)
+            if cell in found:
+                continue
+            found[cell] = length, before
+            here = start if before is None else self.middle(cell)
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                after = cell[0] + a, cell[1] + b
+                if after in found or not (0 <= after[0] < self.size and 0 <= after[1] < self.size):
+                    continue
+                there = self.middle(after)
+                if after not in close:           # obstacles too close to this cell
+                    close[after] = [disc for disc, keep in discs if math.dist(disc, there) < keep]
+                if all(math.dist(disc, there) >= math.dist(disc, here) for disc in close[after]):
+                    heapq.heappush(queue, (length + math.dist(here, there), after, cell))
+        return found
+
+    def middle(self, cell):
+        return -self.bound + (cell[0] + .5) * CELL, -self.bound + (cell[1] + .5) * CELL
+
+    def choose_way(self, x, y, heading, rule):
+        """
+        Return the points to drive through, the goal last, or [] if no goal can be reached.
+
+        The rules are those of choose_goal, with the length of the way around obstacles. If no
+        goal more than 15 cm away can be reached, a nearer one will do: at the start there is only
+        one of those, and an obstacle may stand in front of it.
+        """
+        found, hidden = [], []                   # (length, points) of ways
+        for goal in self.frontier():
+            distance = math.hypot(goal[0] - x, goal[1] - y)
+            if distance > REACHED:
+                (found if self.clear((x, y), goal) else hidden).append((distance, [goal]))
+        if hidden:
+            ways = self.ways((x, y))
+            cells = {self.cell_of(*goal) for _, (goal,) in hidden}
+            near = sorted((ways[cell][0], cell) for cell in cells if cell in ways)[:TRIED]
+            found += [self._bends((x, y), cell, ways) for _, cell in near]
+
+        def cost(option):
+            length, way = option
+            turn = abs(wrap(math.atan2(way[0][1] - y, way[0][0] - x) - heading))
+            return length <= 0.15, (length / DRIVE_SPEED + turn / TURN_SPEED
+                                    if rule == 'soonest' else length)
+        return min(found, key=cost)[1] if found else []
+
+    def _bends(self, start, cell, ways):
+        """Shorten a way to its bends. Return its length and the points."""
+        points = []
+        while ways[cell][1] is not None:
+            points.insert(0, self.middle(cell))
+            cell = ways[cell][1]
+        bends, here = [], start
+        while points:
+            far = max((k for k, p in enumerate(points) if self.clear(here, p)), default=0)
+            bends.append(points[far])
+            here, points = points[far], points[far + 1:]
+        length = sum(math.dist(a, b) for a, b in zip([start, *bends], bends))
+        return length, bends
+
     def covered(self):
         return sum(row.count(1) for row in self.cells)
 
@@ -163,7 +249,7 @@ class Recording:
     packets still hold the level of the robot's microphone, about 25 times a second.
     """
 
-    FILES = ('packets', 'commands', 'decisions', 'events', 'snapshots', 'phone_pose')
+    FILES = ('packets', 'commands', 'decisions', 'events', 'snapshots', 'phone_pose', 'tags')
 
     def __init__(self, parent, about):
         now = datetime.datetime.now()
@@ -176,7 +262,7 @@ class Recording:
         source = self.folder / 'source'
         shutil.copytree(Path(protocol.__file__).parent, source / 'wonder_dash_driver',
                         ignore=shutil.ignore_patterns('__pycache__'))
-        for name in ('explorer.py', 'page.html'):
+        for name in ('explorer.py', 'page.html', 'phone_map.py', 'tags.py'):
             shutil.copy(HERE / name, source / name)
         self.about = dict(
             about, prepared=now.isoformat(), python=sys.version,
@@ -224,52 +310,6 @@ class Recording:
                 self.failed = f'{type(error).__name__}: {error}'
 
 
-# --- phone: recorded and drawn, never used for steering ----------------------
-
-class PhoneFrame:
-    """
-    Finds how the phone's axes lie against the robot's. Only for drawing and records.
-
-    ARKit's axes point wherever the phone did when its app started, so the angle is different every
-    time. It comes from comparing the direction of each straight stretch in both frames, and is
-    fixed after ENOUGH metres. From then on the distance between the two tracks is real
-    disagreement; an angle that kept adapting would hide part of it. It assumes that the camera
-    sits near the turning centre.
-    """
-
-    ENOUGH = 0.20         # m of driving in all
-    STEP = 0.02           # m within half a second, or it does not count
-    STRAIGHT = 0.30       # rad within half a second, at most
-
-    def __init__(self):
-        self.sum, self.driven, self.turn, self.last = 0j, 0.0, None, None
-
-    def add(self, t, x, y, heading, phone):
-        """Take a reading, twice a second. Return True when the angle has just been fixed."""
-        now = (t, complex(x, y), heading, complex(*phone)) if phone else None
-        was, self.last = self.last, now
-        if not (now and was) or self.turn is not None or t - was[0] > 1.0:
-            return False
-        ours, theirs = now[1] - was[1], now[3] - was[3]
-        if min(abs(ours), abs(theirs)) < self.STEP or abs(heading - was[2]) > self.STRAIGHT:
-            return False
-        self.sum += ours.conjugate() * theirs
-        self.driven += abs(ours)
-        if self.driven < self.ENOUGH:
-            return False
-        self.turn = math.atan2(self.sum.imag, self.sum.real)
-        self.here, self.there = now[1], now[3]
-        return True
-
-    def place(self, phone):
-        """Return a phone position in the robot's axes, or None before the angle is known."""
-        if self.turn is None or not phone:
-            return None
-        back = complex(math.cos(self.turn), -math.sin(self.turn))
-        point = self.here + (complex(*phone) - self.there) * back
-        return [round(point.real, 4), round(point.imag, 4)]
-
-
 # --- robot -------------------------------------------------------------------
 
 class Robot:
@@ -284,6 +324,7 @@ class Robot:
         self.ticks = None
         self.heard = time.monotonic()    # when the last robot packet came
         self.driving_since = None        # first of the drive commands still going on
+        self.doing = 'standing'          # what the last command asked for
         self.recent = deque()            # last 1.5 s: (time, heading minus wheels, ticks rolled)
 
     def drive(self, linear, angular):
@@ -292,6 +333,8 @@ class Robot:
                            ang=round(angular, 4), data=packet.hex(),
                            connected=self.link.connected)    # if not, the link drops it
         self.link.set_velocity(packet)
+        if (linear, angular) != (0, 0):  # kept after a stop: says what a bump interrupted
+            self.doing = 'driving' if linear else 'turning on the spot'
         if packet == protocol.STOP_PACKET:
             self.driving_since = None
         elif self.driving_since is None:
@@ -393,11 +436,12 @@ class Robot:
                 since = time.monotonic()
             time.sleep(0.05)
 
-    def turn_to(self, heading):
-        """Turn on the spot to a raw heading."""
+    def turn_to(self, heading, check):
+        """Turn on the spot to a raw heading. ``check`` may end the run at any time."""
         begun = time.monotonic()
         while True:
             self.sense()
+            check()
             error = wrap(heading - self.raw[2])
             if abs(error) < math.radians(6):       # it rolls on for 3 to 5 degrees
                 return
@@ -484,16 +528,18 @@ class Explorer:
         self.grid = Grid(args.floor)
         self.lock = threading.Lock()
         self.stop_asked, self.start_asked = threading.Event(), threading.Event()
-        self.recording = self.robot = self.track = self.worker = self.phone_base = None
-        self.phone_frame = PhoneFrame()
+        self.recording = self.robot = self.track = self.worker = None
+        self.sight = Sight(args.tags or {}, self.grid.bound, CELL)
         self.path, self.phone_path = [], []
+        self.posed_at = self.looked_at = self.pose_ns = None     # newest from phone and camera
         self.state = {
             'stage': 'idle', 'status': 'press Prepare', 'alert': '', 'phase': '',
             'x': 0.0, 'y': 0.0, 'heading': 0.0, 'raw_heading_deg': None, 'infrared': [0, 0, 0],
             'goal': None, 'covered': 0, 'revisits': 0, 'bound': self.grid.bound,
             'phone_status': 'not connected' if args.phone else 'none', 'phone': None,
-            'phone_tracking': None, 'phone_turn_deg': None, 'phone_driven_m': 0.0,
-            'phone_gap_m': None}
+            'phone_tracking': None, 'phone_turn_deg': None, 'phone_gap_m': None,
+            'camera_status': 'searching for tags' if args.tags else 'not used', 'tags': [],
+            'looked_at': None}
 
     def about(self):
         a = self.args
@@ -502,6 +548,7 @@ class Explorer:
             'goal_rule': a.goals, 'prediction': a.prediction, 'floor_m': a.floor,
             'bound_m': self.grid.bound, 'limit_m': self.grid.limit, 'max_seconds': a.seconds,
             'start_heading_target_deg': a.start_heading, 'phone': bool(a.phone),
+            'tags': a.tags, 'avoid': a.avoid, 'clearance_m': CLEARANCE,
             'cell_m': CELL, 'speed_asked_mps': SPEED, 'turn_asked_radps': TURN, 'scales': SCALES,
             'ir_obstacle': IR_OBSTACLE, 'ir_avoid': IR_AVOID, 'drive_speed_mps': DRIVE_SPEED,
             'turn_speed_radps': TURN_SPEED, 'settle_s': SETTLE, 'max_silence_s': MAX_SILENCE,
@@ -528,7 +575,7 @@ class Explorer:
             self.state['phone_status'] = status
 
     def take_phone(self, pose, tracking, device_time_ns):
-        """Take one 4 x 4 pose. In iMuninn's world, z points up."""
+        """Take one 4 x 4 pose. In iMuninn's world, z points up; the camera looks along -z."""
         point = float(pose[0, 3]), float(pose[1, 3])
         if self.recording:
             self.recording.log(
@@ -536,12 +583,67 @@ class Explorer:
                 world_tf_device=[[round(float(v), 5) for v in row] for row in pose])
         with self.lock:
             self.state.update(phone_tracking=tracking, phone_status='recording')
+            if tracking == Sight.TRACKED:
+                self.posed_at, self.pose_ns = time.monotonic(), device_time_ns
             if self.state['stage'] != 'exploring':
                 return
-            if self.phone_base is None:
-                self.phone_base = point
-            self.state['phone'] = [point[0] - self.phone_base[0], point[1] - self.phone_base[1]]
-            self.phone_path.append(self.state['phone'])
+            self.state['phone'] = point
+            self.phone_path.append(point)
+            events = self.sight.phone(device_time_ns / 1e9, point, math.atan2(
+                -float(pose[1, 2]), -float(pose[0, 2])), tracking)
+        self.note(events)
+
+    # --- tags, found by a process of its own ---
+
+    def follow_tags(self):
+        """Take in what tags.py finds in the phone's pictures."""
+        try:
+            import multiprocessing
+            import tags
+            context = multiprocessing.get_context('spawn')
+            found = context.Queue(maxsize=20)
+            context.Process(target=tags.watch, args=(self.args.phone, self.args.tags, found),
+                            daemon=True).start()
+            while True:
+                look = found.get()
+                if 'error' in look:
+                    raise RuntimeError(look['error'])
+                self.take_look(look)
+        except Exception as error:
+            with self.lock:
+                self.state['camera_status'] = f'unavailable: {type(error).__name__}: {error}'
+
+    def take_look(self, look):
+        """Take what was found in one picture."""
+        if self.recording:
+            self.recording.log('tags', time.monotonic(), **look)
+        with self.lock:
+            if look['tracking'] == Sight.TRACKED and self.pose_ns is not None:
+                behind = (self.pose_ns - look['device_time_ns']) / 1e9
+                if behind < CAMERA_SILENCE:      # a search that lags is no help
+                    self.looked_at = time.monotonic()
+            if self.state['stage'] != 'exploring':
+                return
+            events = self.sight.look(look)
+            self.state['camera_status'] = f'{self.sight.looks} pictures searched'
+        self.note(events)
+
+    def camera_problem(self):
+        """Return why obstacles would be missed now, or None. Ends a run with --avoid."""
+        now, state = time.monotonic(), self.state
+        with self.lock:
+            if self.sight.fit.lost:
+                return 'the phone contradicts the wheels, so obstacles cannot be placed'
+            for what, when, status in (
+                    ('position from the phone', self.posed_at, state['phone_status']),
+                    ('picture searched for tags', self.looked_at, state['camera_status'])):
+                if when is None or now - when > CAMERA_SILENCE:
+                    return f'no {what} for {CAMERA_SILENCE:.0f} s ({status})'
+        return None
+
+    def note(self, events):
+        for event in events:
+            self.recording.log('events', time.monotonic(), **event)
 
     # --- the run ---
 
@@ -576,8 +678,10 @@ class Explorer:
         target = math.radians(self.args.start_heading)
         self.state.update(stage='preparing', status='connecting, then standing still for 3 s')
         self.robot.settle()
+        if self.args.avoid:
+            self.wait_for_camera()
         self.state['status'] = 'turning to the start heading'
-        self.robot.turn_to(target)
+        self.robot.turn_to(target, self.check_camera)
         if not self.robot.stop():
             raise RunEnded('robot did not stop after the turn')
         self.state.update(stage='ready', alert='', status='READY. Mark the start with tape, '
@@ -590,11 +694,27 @@ class Explorer:
         if abs(off) > START_TOLERANCE:
             raise RunEnded(f'start heading is {math.degrees(off):+.0f} deg off')
 
+    def check_camera(self):
+        """End the run if --avoid is on and the camera does not work."""
+        if self.args.avoid and (problem := self.camera_problem()):
+            raise RunEnded(problem)
+
+    def wait_for_camera(self):
+        """Stand still until pictures are searched. Without them --avoid sees nothing."""
+        began = time.monotonic()
+        while problem := self.camera_problem():
+            if time.monotonic() - began > CAMERA_WAIT:
+                raise RunEnded(problem)
+            self.state['status'] = f'waiting for the camera: {problem}'
+            self.robot.sense()
+            self.robot.drive(0, 0)
+            time.sleep(0.05)
+
     def explore(self, began):
         """Choose a goal, drive there, repeat, until RunEnded."""
         state, grid, robot = self.state, self.grid, self.robot
         x, y, heading = 0.0, 0.0, robot.raw[2]
-        goal, goal_since, last_snapshot, avoiding = None, 0.0, 0.0, False
+        goal, way, goal_since, last_snapshot, avoiding = None, [], 0.0, 0.0, False
         grid.mark(x, y, 1, reach=2)
         while True:
             now = time.monotonic()
@@ -603,6 +723,7 @@ class Explorer:
                 # too. Counted from the start, it makes the robot drive away from its goals.
                 x, y, heading = x + step[0], y + step[1], heading + step[2]
                 with self.lock:
+                    self.sight.robot(x, y, heading)
                     state.update(x=x, y=y, heading=heading, infrared=list(sample.reflectance))
                     self.path.append([x, y])
                 grid.mark(x, y, 1, reach=2)
@@ -613,23 +734,37 @@ class Explorer:
                 raise RunEnded('left the allowed area')
             if now - began > self.args.seconds:
                 raise RunEnded('time limit')
+            self.check_camera()
 
+            with self.lock:
+                grid.discs = self.sight.discs()
+            if len(way) > 1 and math.dist(way[0], (x, y)) < REACHED:
+                way.pop(0)
             why = None
             if goal is None:
                 why = 'no goal'
-            elif math.dist(goal, (x, y)) < 0.08:
+            elif math.dist(goal, (x, y)) < REACHED:
                 why = 'reached'
             elif now - goal_since > 25:
                 why = 'took over 25 s'
+            elif self.args.avoid and not grid.clear((x, y), way[0]):
+                why = 'obstacle in the way'
             if why:
-                goal, goal_since = grid.choose_goal(x, y, heading, self.args.goals), now
+                if self.args.avoid:
+                    way = grid.choose_way(x, y, heading, self.args.goals)
+                    goal = way[-1] if way else None
+                else:
+                    goal = grid.choose_goal(x, y, heading, self.args.goals)
+                    way = [goal]
+                goal_since = now
                 with self.lock:
                     state['goal'] = goal
-                self.recording.log('events', now, type='goal', goal=goal, why=why)
+                bends = {'by_way_of': way[:-1]} if len(way) > 1 else {}
+                self.recording.log('events', now, type='goal', goal=goal, why=why, **bends)
                 if goal is None:
                     raise RunEnded('no frontier left')
-            aim, distance = goal, math.dist(goal, (x, y))
-            error = wrap(math.atan2(goal[1] - y, goal[0] - x) - heading)
+            aim, distance = way[0], math.dist(way[0], (x, y))
+            error = wrap(math.atan2(aim[1] - y, aim[0] - x) - heading)
             if max(state['infrared'][:2]) > IR_AVOID:
                 if not avoiding:
                     self.recording.log('events', now, type='avoid', infrared=state['infrared'])
@@ -650,36 +785,39 @@ class Explorer:
                 lin=linear, ang=round(angular, 4))
             if now - last_snapshot > 0.5:
                 last_snapshot = now
-                self.snapshot(now, x, y, heading, goal, phase)
+                self.snapshot(now, x, y, heading, goal and aim, phase)
             time.sleep(0.05)
 
     def snapshot(self, now, x, y, heading, goal, phase):
         """Record the whole map and update the measures, twice a second."""
-        state, frame = self.state, self.phone_frame
+        state, sight = self.state, self.sight
         with self.lock:
-            phone = state['phone']
-            fixed = frame.add(now, x, y, heading, phone if state['phone_tracking'] == 3 else None)
-            placed = frame.place(phone)
-            if fixed:
-                state['phone_turn_deg'] = round(math.degrees(frame.turn), 1)
-            state.update(covered=self.grid.covered(), phone_driven_m=round(frame.driven, 2),
-                         phone_gap_m=round(math.dist((x, y), placed), 3) if placed else None)
+            phone, placed, fit = state['phone'], None, sight.fit
+            if phone and fit.turn is not None:
+                placed = fit.to_robot(complex(*phone)) - fit.mount * cmath.exp(1j * heading)
+                placed = [round(placed.real, 4), round(placed.imag, 4)]
+                state['phone_turn_deg'] = round(math.degrees(cmath.phase(fit.turn)), 1)
+            state.update(covered=self.grid.covered(), tags=sight.discs(),
+                         looked_at=sight.rows() if self.args.tags else None,
+                         phone_gap_m=round(sight.gap, 3) if sight.gap is not None else None)
         self.track.add(now, (x, y), goal if phase == 'GO' else None, phone)
         state['revisits'] = self.track.revisits
-        if fixed:
-            self.recording.log('events', now, type='phone_aligned',
-                               turn_deg=state['phone_turn_deg'], driven_m=state['phone_driven_m'])
         self.recording.log(
             'snapshots', now, x=x, y=y, heading=heading, phase=phase, goal=goal,
             infrared=state['infrared'], covered=state['covered'], phone=phone,
-            phone_placed=placed, phone_gap_m=state['phone_gap_m'], grid=self.grid.rows())
+            phone_placed=placed, phone_gap_m=state['phone_gap_m'],
+            phone_turn_deg=state['phone_turn_deg'], tags=state['tags'],
+            looked_at=state['looked_at'], grid=self.grid.rows())
         self.recording.flush()
 
     def finish(self, began, reason):
         """Stop the robot, then write the summary."""
         state, robot, ended = self.state, self.robot, time.monotonic()
         state.update(stage='stopping', phase='STOP', status=f'stopping: {reason}')
-        self.recording.log('events', ended, type='end', reason=reason)
+        self.recording.log(
+            'events', ended, type='end', reason=reason, x=round(state['x'], 3),
+            y=round(state['y'], 3), heading=round(state['heading'], 3),
+            infrared=state['infrared'], doing=robot.doing)
         try:
             stopped = robot.stop() if robot.raw else None
         except Exception as error:
@@ -689,6 +827,8 @@ class Explorer:
         self.track.finish((state['x'], state['y']))
         self.recording.close()
         gain, covered = middle(self.track.gains), self.grid.covered() if began else 0
+        with self.lock:                      # a picture may still be on its way in
+            seen = self.sight.report() if self.args.tags else None
         try:
             self.recording.save('summary', {
                 'reason': reason, 'explored_s': round(ended - began, 2) if began else 0.0,
@@ -698,7 +838,8 @@ class Explorer:
                 'final_xy': [state['x'], state['y']], 'revisits': self.track.revisits,
                 'loop_closures': 0, 'phone': state['phone_status'],
                 'phone_turn_deg': state['phone_turn_deg'], 'phone_gap_m': state['phone_gap_m'],
-                'recording_failed': self.recording.failed, 'grid': self.grid.rows()})
+                'recording_failed': self.recording.failed,
+                'sight': seen, 'grid': self.grid.rows()})
         except OSError as error:
             reason += f'; summary not saved: {error}'
         unsure = stopped is False
@@ -725,9 +866,12 @@ class Explorer:
         return 'ok'
 
     def page_state(self):
-        """Return what the page draws, with the phone's path turned into the robot's axes."""
+        """Return what the page draws, with the phone's path moved onto the robot's map."""
         with self.lock:
-            phone = [p for p in map(self.phone_frame.place, self.phone_path[::10]) if p]
+            fit, phone = self.sight.fit, []
+            if fit.turn is not None:
+                spots = [fit.to_robot(complex(*p)) for p in self.phone_path[::10]]
+                phone = [[round(p.real, 4), round(p.imag, 4)] for p in spots]
             return json.dumps(dict(self.state, grid=self.grid.rows(), path=self.path[::5],
                                    phone_path=phone))
 
@@ -778,7 +922,11 @@ def parse(argv=None):
              'the time to turn and has only been simulated (default: %(default)s)')
     add('--address', default='', help='Bluetooth address of the robot (default: the first found)')
     add('--phone', metavar='ADDRESS', help='network address of a phone that runs iMuninn; '
-        'recorded, never used for steering')
+        'recorded, never used for steering without --avoid')
+    add('--tags', metavar='FILE', help='tags.json: find printed AprilTags in the pictures of the '
+        'phone and draw them as obstacles; needs --phone. See tags.py')
+    add('--avoid', action='store_true', help='also drive around obstacles with a tag. Only '
+        'simulated so far. Obstacles without a tag are still not seen')
     add('--out', default='runs', metavar='FOLDER', help='where to record (default: ./runs)')
     add('--seconds', type=float, default=90.0, help='time limit, at most 300 (default: 90)')
     add('--start-heading', type=float, default=180.0, metavar='DEGREES',
@@ -797,6 +945,16 @@ def parse(argv=None):
         parser.error('--start-heading must be -360 to 360')
     if not 0 <= args.port <= 65535:
         parser.error('--port must be 0 to 65535')
+    if args.avoid and not args.tags:
+        parser.error('--avoid needs --tags')
+    if args.tags:
+        if not args.phone:
+            parser.error('--tags needs --phone')
+        try:
+            import tags                  # only here, because it needs OpenCV
+            args.tags = tags.load_tags(args.tags)
+        except (ImportError, OSError, ValueError) as error:
+            parser.error(f'--tags: {error}')
     return args
 
 
@@ -820,7 +978,9 @@ def main():
 
     signals = [getattr(signal, name) for name in ('SIGINT', 'SIGTERM', 'SIGHUP')
                if hasattr(signal, name)]
-    for number in signals[1:]:           # SIGHUP: the terminal was closed
+    # SIGHUP: the terminal was closed. SIGINT too, as a program started by a script in the
+    # background would ignore it otherwise.
+    for number in signals:
         signal.signal(number, leave)
     try:
         server = make_server(explorer, args.listen, args.port)
@@ -829,6 +989,8 @@ def main():
                  'another explorer.py still running? Otherwise choose another --port')
     if args.phone:
         threading.Thread(target=explorer.follow_phone, daemon=True).start()
+    if args.tags:
+        threading.Thread(target=explorer.follow_tags, daemon=True).start()
     print(f'open http://{args.listen}:{server.server_port}', flush=True)
     try:
         server.serve_forever()

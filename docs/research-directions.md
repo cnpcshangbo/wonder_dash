@@ -11,13 +11,13 @@ exists, what is missing, and a first test that could also fail.
 
 | | |
 |---|---|
-| **Done** | Driver for one robot. One [recorded exploration run](../data/frontier-run2/README.md) of 90 s, with the phone's position recorded beside it |
-| **Only simulated** | An exploration rule that counts the time to turn |
+| **Done** | Driver for one robot. Six recorded [exploration runs](results-exploration.md), four of them over the full 90 s, with the phone's position recorded beside them. The [data of one](../data/frontier-run2/README.md) is published |
+| **Only simulated** | An exploration rule that counts the time to turn. [Obstacles with printed tags](obstacles.md), seen by the phone |
 | **Planned** | AprilTag loop closure, sensor fusion |
 | **Not started** | Learned exploration, any study with students, a second robot |
 
-One robot and one run cannot support a paper. Every direction below needs repeated runs with
-ground truth.
+One robot and a handful of runs cannot support a paper. Every direction below needs repeated runs
+with ground truth.
 
 ## What makes the platform interesting, and what limits it
 
@@ -70,35 +70,40 @@ Carrillo et al., 2012, on measuring uncertainty; Cadena et al., 2016, on SLAM in
 
 **Question.** Phone tracking can fail without a warning. Can cheap wheels notice it in time?
 
-- **Have:** two runs. In one the phone missed about 0.4 m of motion, probably because its camera
-  was covered. In the other, phone and wheels stayed within 7.4 cm, apart from a shift of about 5
-  cm in the first turn that we cannot explain.
+- **Have:** seven runs. In one the phone missed about 0.4 m of motion, probably because its camera
+  was covered. In the six exploration runs phone and wheels stayed within a few centimetres of
+  each other, apart from a shift of about 5 cm in the first turn of one run that we cannot
+  explain. A simple alarm exists: 12 cm of disagreement for 2 s. It never went off in them, and it
+  has not met a real failure.
 - **Missing:** many more failures, caused on purpose and labelled: covered camera, bare walls,
   darkness, fast turns, a slipping phone.
 - **First test:** provoke each failure ten times, and do as many normal runs. Set the alarm limit
   on half of them, and count missed and false alarms on the other half.
 - **Could fail because** slipping wheels look the same as a failing phone.
 
-**Status: idea, with two recordings.**
+**Status: idea, with seven recordings.**
 
 ## 4. Lining up a phone that sits differently every time
 
 **Question.** A phone held by rubber bands sits a little differently each time, and its axes point
 elsewhere in each run. How well can a robot find both by itself, from its first metre of driving?
 
-- **Have:** one run. The angle after 10 to 45 s was 184.6°, after 45 to 90 s it was 180.1°.
+- **Have:** six runs and a [program](../exploration/phone_map.py) that finds both while driving.
+  With what it knew after 30 s, phone and wheels stayed 1 to 5 cm apart in the rest of each run
+  (median), at most 11 cm. In our first run the angle was 184.6° after 10 to 45 s and 180.1° after
+  45 to 90 s.
 - **Missing:** the true angle, repeated mountings.
 - **First test:** ten mountings, each measured with a ruler and a square as well.
 - **Could fail because** the phone slips during the run. Then there is no single right answer.
 
-**Status: idea.** Useful for everything else here, whether or not it is new.
+**Status: started.** Useful for everything else here, whether or not it is new.
 
 ## 5. Learned exploration against simple rules
 
 **Question.** Does a learned rule explore better than a good simple rule, *on the real robot*?
 
-- **Have:** two simple rules to compare against, and a fast simulated robot without obstacles.
-- **Missing:** a simulator with obstacles, slip and noise; training; everything after it.
+- **Have:** two simple rules to compare against, and a fast simulated robot, also among boxes.
+- **Missing:** a simulator with slip and as slow as the real robot; training; everything after it.
 - **First test:** in simulation, against the *better* simple rule, on floors never used in
   training. Then, unchanged, on the real robot.
 - **Could fail because** the simple rule is already close to the best on a small floor. That would

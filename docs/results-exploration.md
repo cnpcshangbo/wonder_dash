@@ -1,8 +1,9 @@
 # Results: the exploration run of 2026-12-26
 
 One Dash, one iPhone 13 held on by rubber bands, 90 seconds. The robot chose its own way with
-frontier exploration and steered by its own odometry. **One run, not repeated, no tape measure.**
-The phone's pose was recorded and not used.
+frontier exploration and steered by its own odometry. **No tape measure.** The phone's pose was
+recorded and not used. This page is about the first recorded run, whose data is published. [Five
+later runs](#five-more-runs) used the same way of choosing goals.
 
 ![Covered cells, goals, and the paths by odometry and phone](assets/map-run2.png)
 
@@ -89,14 +90,44 @@ calculation matches the robot's own, not which one is true.
 
 At 42 s the front infrared sensor read 48. Our program marks an obstacle from 60 and turns away
 from 100, so it did nothing. By an earlier rough calibration, 48 means about 10 cm. The robot
-turned away because its next goal lay elsewhere. Those limits are too high for this robot.
+turned away because its next goal lay elsewhere.
 
-## What this run does not show
+## Five more runs
+
+Later the same day the robot explored again, with the program set to a floor of 2.0 m instead of
+1.8 m. The steering was the same in all runs; the infrared limits were lower in two of them and
+were never reached. Another attempt ended because the robot had sent nothing for half a second.
+These recordings are not published.
+
+| Run | Ended by | Gain | Cells | Turning | Path | Front infrared, highest |
+|---|---|---|---|---|---|---|
+| 1, described above | Time limit, 90 s | 0.999 | 186 | 67 s | 2.2 m | 48 |
+| 2 | Time limit | 0.999 | 170 | 70 s | 2.0 m | 2 |
+| 3 | Time limit | 0.998 | 189 | 67 s | 2.2 m | 4 |
+| 4 | "Bump or stall", 36 s | 1.000 | 95 | 28 s | 0.8 m | 1 |
+| 5, infrared limit 30 | Time limit | 0.981 | 163 | 69 s | 2.1 m | 4 |
+| 6, infrared limit 30 | "Turned without its wheels", 32 s | 1.000 | 99 | 26 s | 0.7 m | 7 |
+
+- **The steering works repeatedly.** Four runs of 90 s, gain 0.98 or more in each. By odometry
+  only, as before.
+- **The simulation promises too much area.** On a floor of 2.0 m, 80 simulated runs covered 190 to
+  344 cells; the three real ones 163 to 189. The simulated robot drives about 15% faster between
+  its turns, which explains part of it.
+- **The stop after a bump works.** In run 4 the robot reported a bump or stall while it turned on
+  the spot. The stop command went out within 20 ms, and 0.2 s later the robot stood. Whether it
+  touched anything is open: neither its own motion sensor nor the phone's shows a clear knock.
+- **Something turned the robot in run 6.** Its heading ran 23° ahead of its wheels within half a
+  second, the phone saw the same, and the rear infrared sensor was at its maximum just before. The
+  robot did *not* report a bump. The program noticed by comparing heading and wheels, and stopped.
+- **Obstacles were neither marked nor avoided**, although there were some on the floor. [Seeing
+  obstacles](obstacles.md) explains what follows from that.
+
+## What these runs do not show
 
 - That the map is right. Nothing was checked against the real floor.
-- That the method avoids obstacles. It met one at most and ignored it.
+- That the method avoids obstacles. It does not.
 - SLAM. Nothing corrected the odometry, and there was no loop closure.
-- That it works every time, or on another robot.
+- That it works on another robot.
 
 ## How the numbers were worked out
 

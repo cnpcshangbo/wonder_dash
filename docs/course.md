@@ -43,9 +43,9 @@ has the details.
 | 2 | First drive, and how it stops | Robot | Yes. The present driver still has to be tried on a real robot |
 | 3 | How far did it really go? Odometry | Robot | Yes. We have not done all of it with a tape ourselves |
 | 4 | What does infrared see? | Robot | Yes. We have one rough run |
-| 5 | Where to go next? Frontier exploration | Simulator, then robot | Yes for the simulator. On a real robot, earlier versions of our program ran twice, once successfully |
+| 5 | Where to go next? Frontier exploration | Simulator, then robot | Yes for the simulator. On a real robot, earlier versions of our program did four full runs |
 | 6 | Two answers to "where am I?" Wheels and phone | Robot, phone | Yes with our recording. With your own phone: nobody has repeated it |
-| 7 | Recognise a place: AprilTags and loop closure | Robot, phone | Planned |
+| 7 | AprilTags: see an obstacle, recognise a place | Robot, phone | Obstacles: the program is ready, but has not seen a real picture. Recognising a place: planned |
 | 8 | Combine sensors, and know how sure you are | Recordings | Planned |
 | 9 | Learn to explore: reinforcement learning | Simulator | Idea |
 
@@ -93,8 +93,9 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
   [Our program](../exploration/README.md) is there to compare with, or to start from.
 - **Hand in:** the map, the cells covered in 90 s, and how that time divides into driving and
   turning.
-- **Compare:** in our run the robot spent 75% of the time turning on the spot, because the nearest
-  cell was often behind it. Can you do better? Write down your prediction before you test it.
+- **Compare:** in our runs the robot spent three quarters of the time turning on the spot, because
+  the nearest cell was often behind it. Can you do better? Write down your prediction before you
+  test it.
 
 ### 6. Two answers to "where am I?"
 
@@ -106,10 +107,12 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
 
 ### 7 to 9. Not ready
 
-[AprilTag loop closure](apriltag-loop-closure.md) and [research directions](research-directions.md)
-say what is planned. For reinforcement learning there is one useful piece already: the simulated
-robot in `fake.py` works without ROS and can run faster than real time. An environment for
-training, with obstacles, still has to be written.
+The first half of module 7 can be tried with paper, tape and a phone: [Seeing
+obstacles](obstacles.md). The rest is planned: [AprilTag loop closure](apriltag-loop-closure.md)
+and [research directions](research-directions.md). For reinforcement learning there is one useful
+piece already: the simulated robot in `fake.py` works without ROS and can run faster than real
+time. `simulate.py` in [exploration/](../exploration/README.md) adds walls and boxes. An
+environment for training still has to be written.
 
 ## Grade the evidence, not the robot
 

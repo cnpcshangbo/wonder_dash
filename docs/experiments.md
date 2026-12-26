@@ -1,17 +1,18 @@
 # Experiments
 
-Five experiments for a robotics course or a first research project. Each has a question, a
+Six experiments for a robotics course or a first research project. Each has a question, a
 procedure, a way to analyse the data, and an honest status.
 
 | # | Experiment | Question | Needs | Status |
 |---|---|---|---|---|
 | 1 | [Odometry](#1-odometry-calibration) | How far did it really go? | Robot, tape | Procedure ready. Our own runs lack the tape |
 | 2 | [Infrared](#2-infrared-and-obstacles) | At what distance does it see an obstacle? | Robot, tape, paper | Procedure ready. We have one rough run |
-| 3 | [Exploration](#3-frontier-exploration) | Which place should it visit next? | Simulator, then robot | Done once, 90 s |
-| 4 | [Phone](#4-phone-against-odometry) | Do two position sensors agree? | Robot, phone | Done once, in the same run |
-| 5 | [Loop closure](#5-apriltag-loop-closure) | Does recognising a place reduce the error? | Robot, phone, printed tags | **Planned** |
+| 3 | [Exploration](#3-frontier-exploration) | Which place should it visit next? | Simulator, then robot | One rule: four runs of 90 s. The other: only simulated |
+| 4 | [Phone](#4-phone-against-odometry) | Do two position sensors agree? | Robot, phone | Done, in the same runs |
+| 5 | [Obstacles](#5-obstacles-with-the-phones-camera) | From where does the camera find a tag? | Robot, phone, printed tags | Program ready. **Nothing measured yet** |
+| 6 | [Loop closure](#6-apriltag-loop-closure) | Does recognising a place reduce the error? | Robot, phone, printed tags | **Planned** |
 
-There is no SLAM here yet: experiments 1 to 4 build and test the parts, and 5 is the first step
+There is no SLAM here yet: experiments 1 to 5 build and test the parts, and 6 is the first step
 that corrects a position.
 
 ## Rules for every experiment
@@ -103,9 +104,15 @@ how far away is a *black* wall at that value?
 **Counts as a result:** three runs per surface, the distance at which each was noticed in the
 worst of them, and a limit with a reason.
 
-**What we have.** One obstacle, one run. In the exploration run the sensor read 48 with something
-roughly 10 cm ahead, and the program did nothing, because its limit was 60. That limit was a
-guess. This experiment replaces guesses like it.
+**What we have.** One obstacle, one run. In one exploration run the sensor read 48 with something
+roughly 10 cm ahead, and the program did nothing, because its limit was 60. In five later runs,
+two of them with the limit at 30, the front sensors never read more than 7, although there were
+obstacles on the floor. Nobody had measured where they stood, so we cannot tell a sensor that
+missed them from a robot that never came close. **Measure the obstacles before the run**, and do
+this experiment first.
+
+**Infrared is only a helper here.** It sees a hand's width far, and light surfaces better than
+dark ones. The plan is to find obstacles with the [phone's camera](obstacles.md).
 
 ## 3. Frontier exploration
 
@@ -130,7 +137,7 @@ python3 exploration/explorer.py --floor 1.8 --fake
 ```
 
 > [!IMPORTANT]
-> **This version of the program has not driven a real robot.** The real run used an earlier one.
+> **This version of the program has not driven a real robot.** The real runs used earlier ones.
 > The tests show the same decisions and commands for the same sensor data, and nothing more.
 
 The method is also short enough to write yourself: read `/dash/odom`, publish `/dash/cmd_vel` at
@@ -165,28 +172,30 @@ python3 exploration/export.py runs/<your run> data/my-run
 python3 tools/analyze_exploration.py data/my-run
 ```
 
-**What we have.** One real run: gain 0.999, 186 cells, 75% of the time turning on the spot.
-Details in [Results](results-exploration.md).
+**What we have.** Four real runs of 90 s with the nearest goal: gain 0.98 to 1.00, 163 to 189
+cells, 74 to 77% of the time turning on the spot. Two more were stopped early. Details in
+[Results](results-exploration.md).
 
 **Change one thing.** The nearest goal is often behind the robot. What if it takes the goal it can
 *reach soonest*, turning included?
 
 *cost = distance ÷ driving speed + angle to turn ÷ turning speed*
 
-| In 90 s | Nearest, 80 simulated runs | Nearest, 1 real run | Soonest, 80 simulated runs |
+| In 90 s, floor of 2.0 m | Nearest, 80 simulated runs | Nearest, 3 real runs | Soonest, 80 simulated runs |
 |---|---|---|---|
-| Cells covered | 169 to 277 | 186 | 275 to 454 |
-| Turning on the spot | 62 to 71 s | 67 s | 28 to 54 s |
-| Path | 2.2 to 3.2 m | 2.2 m | 4.1 to 7.1 m |
+| Cells covered | 190 to 344 | 163 to 189 | 291 to 523 |
+| Turning on the spot | 60 to 70 s | 67 to 70 s | 27 to 56 s |
+| Path | 2.3 to 3.4 m | 2.0 to 2.2 m | 3.8 to 7.2 m |
 
-`python3 exploration/simulate.py` repeats the simulated columns in a few seconds, and `--goals
-soonest` selects the second rule.
+`python3 exploration/simulate.py --floor 2.0` repeats the simulated columns in a few seconds, and
+`--goals soonest` of the program selects the second rule.
 
-**The last column has not been tested on a real robot.** The simulated floor is a clear square of
-1.8 m; the real one was narrower in places. In the one case we can compare, the real run lies
-inside the simulated range, in its lower half for area. Our prediction for the real run is written
-down: 285 cells or more and at most 55 s of turning supports the idea; 225 cells or fewer, or 61 s
-or more of turning, refutes it; anything else decides nothing.
+**The last column has not been tested on a real robot.** And the simulation promises too much: all
+three real runs covered less than the worst simulated one. In the middle it was 170 cells against
+230, about a quarter less. So we do not expect 412 cells, the simulated median, from the second
+rule either. Our prediction for its first real run on a floor of 2.0 m: 240 cells or more and at
+most 55 s of turning supports the idea; 200 cells or fewer, or 61 s or more of turning, refutes
+it; anything else decides nothing.
 
 **Counts as a result:** both rules, same floor, same start, at least five runs each, in mixed
 order so that an emptying battery does not favour one of them.
@@ -223,14 +232,45 @@ wheels. How far apart are they, and what does that tell you?
 five runs.
 
 **What we have.** One run without tape, [with its data](../data/frontier-run2/README.md): median
-2.0 and 4.2 cm, at most 7.4 cm. In an earlier 0.25 m square the phone missed about 0.4 m of motion
-without any warning. So agreement in one run is not a promise for the next. We cannot say that
-either sensor is better.
+2.0 and 4.2 cm, at most 7.4 cm. Five later runs look alike. In an earlier 0.25 m square the phone
+missed about 0.4 m of motion without any warning. So agreement in one run is not a promise for the
+next. We cannot say that either sensor is better.
 
 **Go further.** Take the angle from only the first 20 seconds with driving in them. How much worse
 does the rest get? A robot that wants to use the phone while driving has no more than that.
+[`phone_map.py`](../exploration/phone_map.py) does it with one reading after the other, and
+[Seeing obstacles](obstacles.md#how-a-tag-gets-onto-the-robots-map) shows how well.
 
-## 5. AprilTag loop closure
+## 5. Obstacles with the phone's camera
+
+**Question.** From what distance, and at what turning speed, does the phone find a printed tag? Is
+it where the tape says?
+
+**Predict** the farthest distance at which a 10 cm tag is still found, standing and while turning
+at 0.4 rad/s.
+
+**Do**
+
+1. Print two tags, glue them upright on boxes and describe them in `tags.json`: [Seeing
+   obstacles](obstacles.md#try-it).
+2. Robot and phone stand still, a tag straight ahead at 0.3, 0.5, 1, 2 and 3 m. Record ten seconds
+   each with `imuninn record`.
+3. The same at 0.5, 1 and 2 m while the robot turns on the spot.
+4. Then an exploration run with both boxes on the floor. **Measure where they stand before it
+   starts.** Tags are only recorded.
+
+**Analyse.** `tags.py find` prints how often and at what distance each tag was found, and with
+`--run` where it stands on the robot's map. Plot the share of pictures with the tag against the
+distance. Compare the places on the map with the tape.
+
+**Counts as a result:** the two farthest distances with the exposure time of the phone, and the
+error of each box on the map in three runs.
+
+**What we have.** Drawn pictures only, with a focal length of 1500 pixels and an exposure of 1/60
+s. Both are assumptions. They say 3.8 m standing and 0.9 m turning. Real light, real blur and the
+robot's head in the picture will change that.
+
+## 6. AprilTag loop closure
 
 **Planned. Nothing has been measured yet.**
 

@@ -11,7 +11,8 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 mkdir "$workspace/src"
 cp -r "$repository" "$workspace/src/wonder_dash"
 cd "$workspace"
-(cd src/wonder_dash && ament_flake8 tools exploration &&
+(cd src/wonder_dash && ament_flake8 tools exploration) || failed=1
+(cd src/wonder_dash &&
   PYTHONPATH=wonder_dash_driver python3 -m pytest -q tools exploration) || failed=1
 colcon build --event-handlers console_direct+
 source install/setup.bash

@@ -1,8 +1,9 @@
 # AprilTag loop closure: a design
 
-**Status: planned. No tag has been printed, and nothing here has been measured on the robot.**
-Numbers about our robot come from [one exploration run](results-exploration.md); limits marked
-*proposal* are where we would start.
+**Status: planned. The program that finds tags is written and works with drawn pictures; no tag
+has been printed, and nothing here has been measured on the robot.** The same tags first serve
+another purpose, [seeing obstacles](obstacles.md). Numbers about our robot come from [its
+exploration runs](results-exploration.md); limits marked *proposal* are where we would start.
 
 ## What it should do
 
@@ -57,8 +58,11 @@ Start with 10 cm and find out in stage 1 how small is too small.
 
 **Blur.** In our run the robot turned at 0.4 rad/s. With an exposure of 1/60 s and f = 1000 the
 picture smears by 0.4 × 1000 ÷ 60 ≈ 7 pixels. One small square of a 10 cm tag at 2 m is only about
-6 pixels wide, so the pattern is lost. So expect detections while driving straight or standing,
-and few while turning. Good light shortens the exposure.
+6 pixels wide, so the pattern is lost. In drawn pictures a tag was found reliably as long as the
+smear was at most half a small square. For our robot and a 10 cm tag that means: up to 0.9 m while
+turning at 1/60 s. While standing, a tag of 40 pixels is found up to 2.5 m with f = 1000 and up to
+3.8 m with f = 1500. Our phone's focal length has not been read yet. Good light shortens the
+exposure and helps. [The rule](obstacles.md#what-the-map-shows).
 
 ## From the phone's picture to the robot's position
 
@@ -69,7 +73,7 @@ Four places matter, each with its own axes:
 | `map` | Corrected world | Result of the loop closure |
 | `odom` | Where odometry thinks it started | The driver |
 | `base_link` | The robot | `odom` to `base_link`, from the driver |
-| `phone_camera` | The camera | Measured again **every time the phone is mounted** |
+| `phone_camera` | The camera | Found again **in every run**, while driving |
 
 The correction moves `odom` inside `map`, and leaves the driver's own output alone. That is the
 usual arrangement in ROS ([REP 105](https://www.ros.org/reps/rep-0105.html)), so nothing that uses
@@ -77,13 +81,16 @@ usual arrangement in ROS ([REP 105](https://www.ros.org/reps/rep-0105.html)), so
 
 **Where the camera sits**, without a ruler, from the phone's own position:
 
-1. **Turn on the spot** once round. The camera moves on a circle. Its radius is the distance from
-   the robot's turning point, and the direction to its centre gives the side.
-2. **Drive straight** for half a metre. The angle between the direction of travel and the
-   direction the camera points is the camera's yaw.
+- **Turning on the spot** moves the phone on a circle. Its radius is the distance from the robot's
+  turning point, and the direction to its centre gives the side.
+- **Driving straight** shows the angle between the direction of travel and the direction in which
+  the camera points, its yaw.
 
-In our run the camera sat 1.4 cm ahead of the turning point and pointed 7.9° to the left. Ignoring
-7.9° would put a tag at 1 m distance 14 cm off, more than the error we want to correct.
+[`phone_map.py`](../exploration/phone_map.py) finds both while the robot explores, together with
+the angle between the phone's world and the robot's map: one least-squares fit over all readings
+so far. In six recorded runs the phone sat within 2 cm of the turning point, and its camera
+pointed between 0.5° to the right and 4.4° to the left. Ignoring 4.4° would put a tag at 1 m
+distance 8 cm off, as much as the error we want to correct.
 
 ## The software
 
@@ -98,14 +105,19 @@ Dash driver ──► /dash/odom ───────────────�
                                                                                           map → odom
 ```
 
-- **Detector:** [apriltag_ros](https://github.com/christianrauch/apriltag_ros). It wants an
-  undistorted picture (`image_rect`) with `camera_info`, and publishes `detections` and
-  transforms.
+- **Detector.** [`tags.py`](../exploration/tags.py) finds tags with OpenCV, without ROS, in
+  recordings and live. It is enough for stages 1 to 3. For ROS 2 there is
+  [apriltag_ros](https://github.com/christianrauch/apriltag_ros). It wants an undistorted picture
+  (`image_rect`) with `camera_info`, and publishes `detections` and transforms.
 - **Video:** [iMuninn](https://github.com/Bardreamaster/imuninn) sends compressed video, with the
-  camera's data for each picture. Decoding it into ROS pictures is **the first piece to build**.
-  iMuninn has its own ROS 2 package, which we have not tried.
-- **Time:** every picture carries the phone's clock. It has to be matched to the robot's: 0.1 s of
-  error while turning at 0.4 rad/s is 2.3°.
+  camera's data for each picture. It has its own ROS 2 package, which we have not tried.
+- **Decoding can shift the time.** Many video decoders work on several pictures at once and hand
+  each one out late. On our computer it was 16 pictures, half a second at 30 a second, which is
+  more than 10° while turning. `tags.py` uses a decoder that does not wait, and carries each
+  picture's own time through it.
+- **Time:** every picture carries the phone's clock, and so does the phone's pose. To say where
+  the *robot* was, the clock has to be matched to the robot's: 0.1 s of error while turning at 0.4
+  rad/s is 2.3°.
 
 **Correction.** The path becomes a chain of positions (x, y, heading), a new one every 10 cm or
 15°. Neighbours are linked by odometry; each sighting links a position to a tag. Least squares
@@ -118,8 +130,8 @@ students to write the solver themselves.
 - Give wrong sightings little power: a robust cost function, and the test below.
 
 **Accept a sighting only if** (*proposals*): no bits had to be corrected; the detector's decision
-margin is above a limit found in stage 1; the robot turns slower than 0.2 rad/s; the tag is at
-least 30 pixels wide; at least three pictures in a row agree.
+margin is above a limit found in stage 1; the picture smears by less than half a small square; the
+tag is at least 40 pixels wide; at least three pictures in a row agree.
 
 ## What gets recorded
 
@@ -154,9 +166,9 @@ Each stage has to pass before the next begins.
 | 4. Correct while driving | `map` to `odom` published; the robot still steers by `odom` | Same result as stage 3 on the same recording |
 | 5. Go back on purpose | The robot decides when to return to a tag | Smaller error than without it, for the same driving time |
 
-Stage 5 is where it becomes *active* SLAM. It is needed: in our run the robot never returned to an
-earlier place, because exploring rewards new floor only. A simple first rule: return to the
-nearest known tag after a fixed distance without seeing one.
+Stage 5 is where it becomes *active* SLAM. It is needed: in four runs of 90 s the robot came back
+to an earlier place twice, by chance, because exploring rewards new floor only. A simple first
+rule: return to the nearest known tag after a fixed distance without seeing one.
 
 ## The test that decides
 

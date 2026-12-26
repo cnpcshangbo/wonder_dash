@@ -77,8 +77,8 @@ The present file shows a drive on command, not an exploration. For the video tha
 - Boxes: Dash, ROS 2 driver, simulated robot, exploration program, phone app.
 - Solid lines for what works. **Dashed lines and the word "planned"** for AprilTags, loop closure
   and fusion.
-- No arrow from the phone to the steering. Exploration program and ROS 2 driver both talk to the
-  robot, but never at once: Dash accepts one connection.
+- The arrow from tag finder to map is dashed, because it has only been simulated. Exploration
+  program and ROS 2 driver both talk to the robot, but never at once: Dash accepts one connection.
 
 ## From video to GIF
 

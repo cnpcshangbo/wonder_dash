@@ -13,9 +13,9 @@ data it leaves behind. [Course](course.md) puts them in an order.
 | [Odometry](#odometry) | Position from wheels, and how it goes wrong | Available |
 | [Measuring honestly](#measuring-honestly) | Prediction first, separate truth, repeat | Available |
 | [Range sensing](#range-sensing) | Infrared, which depends on the surface as well as the distance | Available |
-| [Exploration](#active-exploration) | Choosing where to go next | Available: program, simulation and one real run. The second rule is only simulated |
-| [Comparing sensors](#two-sensors-two-sets-of-axes) | Phone and wheels disagree | Done once; data and analysis available |
-| [AprilTags](#apriltags) | Recognise a place | Planned |
+| [Exploration](#active-exploration) | Choosing where to go next | Available: program, simulation and real runs. The second rule is only simulated |
+| [Comparing sensors](#two-sensors-two-sets-of-axes) | Phone and wheels disagree | Done; data of one run and analysis available |
+| [AprilTags](#apriltags) | See obstacles, recognise a place | Program for the first available, tested with drawn pictures. The second is planned |
 | [Sensor fusion](#sensor-fusion) | Combine sensors by how far each can be trusted | Planned |
 | [SLAM](#slam) | Build a map and find yourself in it, at the same time | Planned. **This project does not do SLAM yet** |
 | [Reinforcement learning](#reinforcement-learning) | Learn where to go | Idea |
@@ -96,11 +96,12 @@ about 0.4 m of motion and gave no warning.
 
 ## AprilTags
 
-*Planned.* A printed square with a number in it, whose position relative to the camera can be
-computed from one picture. Students learn how a camera turns metres into pixels, why size and
-distance matter, and why motion blur decides when a robot can see. The
-[design](apriltag-loop-closure.md) can be read, and its first stage tried with paper and tape,
-today.
+*Not tried on the robot yet.* A printed square with a number in it, whose position relative to the
+camera can be computed from one picture. Students learn how a camera turns metres into pixels, why
+size and distance matter, and why motion blur decides when a robot can see. They also meet a
+question that is easy to skip: does an empty map mean that nothing is there, or that nobody
+looked? The program for [seeing obstacles](obstacles.md) and the first stage of the [design for
+loop closure](apriltag-loop-closure.md) can be tried with paper and tape today.
 
 ## Sensor fusion
 
@@ -145,7 +146,8 @@ none.
 | Infrared | Raw value and distance for each surface | Fitting curves, choosing limits |
 | Exploration | Positions, goals, commands, covered cells | Comparing rules, use of time |
 | Phone against odometry | Two paths with a common clock | Rotations, testing on unused data |
-| AprilTags (planned) | Tag sightings, tape crosses | Least squares, outliers |
+| Obstacles with tags | Pictures, sightings, tape readings | Camera geometry, share found against distance |
+| Loop closure (planned) | Tag sightings, tape crosses | Least squares, outliers |
 
 One real recording is here: [the exploration run](../data/frontier-run2/README.md), 90 seconds of
 wheels, phone positions and goals. **Before sharing a recording, look at it:** video from the

@@ -27,8 +27,10 @@
   <span style="color:#2a6">&#9632;</span> covered &nbsp;
   <span style="color:#a5a">&#9632;</span> frontier: covered, next to unknown &nbsp;
   <span style="color:#e33">&#9632;</span> obstacle by infrared<br>
+  <span style="color:#f90">&#9711;</span> obstacle with a tag, and its number &nbsp;
+  <span style="color:#356">&#9632;</span> looked at by the camera: no <i>tag</i> there, perhaps something else<br>
   <span style="color:#ff0">&#9473;</span> path by odometry &nbsp;
-  <span style="color:#0cf">&#9473;</span> path by phone, recorded only; drawn once its axes are known
+  <span style="color:#0cf">&#9473;</span> path by phone
 </div>
 <script>
 const canvas = document.getElementById('map'), g = canvas.getContext('2d');
@@ -41,7 +43,7 @@ for (const name of ['prepare', 'start', 'stop']) {
 
 function phoneText(s) {
   if (s.phone_status !== 'recording') return s.phone_status;
-  if (s.phone_turn_deg === null) return `measuring its axes, ${s.phone_driven_m} of 0.2 m driven`;
+  if (s.phone_turn_deg === null) return 'waiting for its axes';
   return `axes turned by ${s.phone_turn_deg}°, ${s.phone_gap_m} m from odometry`;
 }
 
@@ -51,7 +53,12 @@ function draw(s) {
   const cell = (i, j) => (s.grid[j] || '')[i];
   g.clearRect(0, 0, 720, 720);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    if (cell(i, j) === '0') continue;
+    if (cell(i, j) === '0') {
+      if (s.looked_at && s.looked_at[j][i] === '1') {
+        g.fillStyle = '#356'; g.fillRect(i * w, 720 - (j + 1) * w, w, w);
+      }
+      continue;
+    }
     const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => cell(i + a, j + b) === '0');
     g.fillStyle = cell(i, j) === '2' ? '#e33' : edge ? '#a5a' : '#2a6';
     g.fillRect(i * w, 720 - (j + 1) * w, w, w);
@@ -64,6 +71,11 @@ function draw(s) {
   const dot = (p, radius, colour) => {
     g.fillStyle = colour; g.beginPath(); g.arc(...at(p), radius, 0, 7); g.fill();
   };
+  for (const [x, y, radius, number] of s.tags) {
+    g.strokeStyle = g.fillStyle = '#f90'; g.lineWidth = 3; g.beginPath();
+    g.arc(...at([x, y]), radius * scale, 0, 7); g.stroke();
+    g.font = '18px sans-serif'; g.fillText(number, ...at([x, y]));
+  }
   line(s.path, '#ff0');
   line(s.phone_path, '#0cf');
   const here = [s.x, s.y];
@@ -81,7 +93,8 @@ async function tick() {
   put('alert', s.alert); put('status', s.status); put('phase', s.phase);
   put('info', `covered ${(s.covered * 0.0025).toFixed(2)} m² | robot's own heading ` +
       `${s.raw_heading_deg}° | infrared ${s.infrared} | came back to an old place ` +
-      `${s.revisits} times | phone: ${phoneText(s)}`);
+      `${s.revisits} times | phone: ${phoneText(s)} | ` +
+      `camera: ${s.camera_status}`);
   draw(s);
 }
 setInterval(tick, 300);

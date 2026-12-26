@@ -9,7 +9,7 @@ Nothing has to be built. Dash comes assembled, and the phone is held on with rub
 | Phone | iPhone 13, which has no LiDAR | Phone pose, camera |
 | Rubber bands | | Holding the phone |
 | Tape measure, painter's tape | | Every experiment that claims a distance |
-| Printed AprilTags | Not used yet | Loop closure, planned |
+| Printed AprilTags | Not printed yet | [Seeing obstacles](obstacles.md), so far only simulated; loop closure, planned |
 
 Dash measures its wheels, heading, rotation rate, acceleration, reflected infrared (two sensors
 in front, one behind), buttons and head angles. It has no camera and no range sensor beyond
@@ -32,7 +32,8 @@ Tried with one phone, as in the picture of 2026-12-25:
 
 Good to know:
 
-- The phone covers the rear infrared sensor.
+- The phone hangs in front of the rear infrared sensor. In five of six exploration runs that
+  sensor read 47 or less, in one it went up to its maximum of 255. Do not rely on it.
 - The position is a little different every time, so measure it again each time you mount it.
 - Dash weighs 0.8 kg and many phones 0.2 kg, so it tips over more easily. Keep the phone low
   and near the middle, and start with `max_linear: 0.1`.

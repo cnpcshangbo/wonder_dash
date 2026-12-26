@@ -51,6 +51,8 @@ more. This goes for [our exploration program](../exploration/README.md) too:
 - **No stairs, cables, rug edges**, and nothing dark or low that infrared may miss.
 - **A time limit**, and a stop as soon as packets stop coming, the robot is lifted, or the
   wheels and the heading disagree.
+- **Finding obstacles with printed tags is not a safety function.** The camera sees only what
+  carries a tag, and it has not been tried on a real robot. Feet, pets and stairs have none.
 - **0.12 m/s or slower** with a phone on top.
 - **Nothing runs without a recording.** Our first exploration run left its map, and because
   nothing had been saved, the cause could never be settled.

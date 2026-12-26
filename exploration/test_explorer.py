@@ -30,7 +30,7 @@ sys.path[:0] = [str(ROOT / 'exploration'), str(ROOT / 'tools')]
 import analyze_exploration  # noqa: E402, I100
 import explorer  # noqa: E402, I100
 import export  # noqa: E402
-from simulate import Clock, read, turning, WalledDash  # noqa: E402
+from simulate import Clock, Pose, read, turning, WalledDash  # noqa: E402
 from wonder_dash_driver import protocol  # noqa: E402
 from wonder_dash_driver.ble import BleLink  # noqa: E402
 from wonder_dash_driver.fake import FakeDash  # noqa: E402
@@ -388,33 +388,24 @@ def test_refuses_a_wrong_start_heading(simulate):
 
 # --- phone -------------------------------------------------------------------
 
-class Pose:
-    """As much of a 4 x 4 array as the program uses."""
-
-    def __init__(self, x, y):
-        self.rows = [[1.0, 0.0, 0.0, x], [0.0, 1.0, 0.0, y], [0.0, 0.0, 1.0, 0.1], [0, 0, 0, 1.0]]
-
-    def __getitem__(self, key):
-        return self.rows[key[0]][key[1]]
-
-    def __iter__(self):
-        return iter(self.rows)
-
-
 def attach_phone(turn_deg, stuck_after=math.inf, tracking=3):
-    """Return a fault that adds a phone, 1.4 cm ahead of the turning centre, with its own axes."""
+    """
+    Return a fault that adds a phone with its own axes.
+
+    It sits 1.4 cm ahead of the turning centre, and its camera points 3 degrees to the left.
+    """
     turn = complex(math.cos(math.radians(turn_deg)), math.sin(math.radians(turn_deg)))
 
     def fault(run):
-        was, begun, last = run.dash.poll, run.dash.clock.now, [0j]
+        was, begun, last = run.dash.poll, run.dash.clock.now, [None]
 
         def poll(now=None):
             out, dash = was(now), run.dash
             if dash.clock.now - begun < stuck_after:
                 ahead = 0.014 * complex(math.cos(dash.theta), math.sin(dash.theta))
-                last[0] = (complex(dash.pose.x, dash.pose.y) + ahead) * turn
-            run.take_phone(Pose(last[0].real, last[0].imag), tracking,
-                           int(dash.clock.now * 1e9))
+                spot = (complex(dash.pose.x, dash.pose.y) + ahead) * turn
+                last[0] = Pose(spot.real, spot.imag, dash.theta + math.radians(turn_deg + 3))
+            run.take_phone(last[0], tracking, int(dash.clock.now * 1e9))
             return out
         run.dash.poll = poll
     return fault
@@ -423,18 +414,22 @@ def attach_phone(turn_deg, stuck_after=math.inf, tracking=3):
 @pytest.mark.parametrize('turn', [0, 47, 179, -120])
 def test_finds_the_axes_of_the_phone(simulate, turn):
     run = simulate(fault=attach_phone(turn), at=0.0)
-    found, = [e for e in run.files.events if e['type'] == 'phone_aligned']
-    assert abs(math.remainder(found['turn_deg'] - turn, 360)) < 5
-    gaps = [s['phone_gap_m'] for s in run.files.snapshots if s['t'] > found['t']]
-    assert len(gaps) > 100 and max(gaps) < 0.08
+    late = [s for s in run.files.snapshots if s['t'] > run.seen['exploring'] + 15]
+    first = next(s for s in run.files.snapshots if s['phone_turn_deg'] is not None)
+    assert abs(math.remainder(first['phone_turn_deg'] - turn, 360)) < 5     # from the camera
+    assert abs(math.remainder(run.files.summary['phone_turn_deg'] - turn, 360)) < 1.5
+    assert len(late) > 100 and max(s['phone_gap_m'] for s in late) < 0.03
+    assert max(math.dist(s['phone_placed'], (s['x'], s['y'])) for s in late) < 0.03
     page = json.loads(run.page_state())
     assert len(page['phone_path']) > 100
-    assert max(min(math.dist(p, q) for q in page['path']) for p in page['phone_path']) < 0.08
+    assert max(min(math.dist(p, q) for q in page['path']) for p in page['phone_path']) < 0.05
 
 
 def test_shows_a_phone_that_stops_following(simulate):
     run = simulate(fault=attach_phone(70, stuck_after=40), at=0.0)
-    assert max(s['phone_gap_m'] or 0 for s in run.files.snapshots) > 0.2
+    lost, = [e for e in run.files.events if e['type'] == 'phone_lost']
+    assert lost['t'] > run.seen['exploring'] + 42 and lost['gap_m'] > 0.12
+    assert abs(math.remainder(run.files.summary['phone_turn_deg'] - 70, 360)) < 3
 
 
 def test_phone_without_tracking_is_not_drawn(simulate):
@@ -448,6 +443,48 @@ def test_phone_does_not_steer(simulate):
     a, b = ([(d['lin'], d['ang'], d['goal']) for d in run.files.decisions]
             for run in (with_phone, without))
     assert a == b and len(a) > 1700
+
+
+def test_takes_in_what_the_tag_process_finds(tmp_path, monkeypatch):
+    """The tags come from another process. If that fails, the page says so and nothing else."""
+    tag = {'tag': 1, 'pixels': 90, 'distance_m': 1.0, 'world': [1.0, 0.0, 0.1]}
+    look = {'device_time_ns': 5, 'tracking': 3, 'tags': [tag], 'camera': [0, 0, 0],
+            'azimuth': 0.0, 'elevation': 0.0, 'focal': 1500.0, 'width': 1920}
+    items = [look, {'error': 'the phone stopped sending'}]
+    started, sizes = [], []
+
+    class Context:
+
+        @staticmethod
+        def Queue(maxsize):  # noqa: N802
+            sizes.append(maxsize)
+            return SimpleNamespace(get=lambda: items.pop(0))
+
+        @staticmethod
+        def Process(target, args, daemon):  # noqa: N802
+            started.append((target, args[:2], daemon))
+            return SimpleNamespace(start=lambda: None)
+
+    monkeypatch.setitem(sys.modules, 'tags', SimpleNamespace(watch='watch'))
+    monkeypatch.setattr('multiprocessing.get_context', lambda how: Context)
+    args = explorer.parse(['--floor', '2', '--phone', '10.0.0.9', '--out', str(tmp_path)])
+    args.tags = {'1': {'size_m': 0.1, 'radius_m': 0.1}}
+    run = explorer.Explorer(args, FakeDash())
+    run.recording = explorer.Recording(tmp_path, run.about())
+    run.follow_tags()
+    run.recording.close()
+    assert started == [('watch', ('10.0.0.9', args.tags), True)] and sizes[0] > 0
+    row, = (run.recording.folder / 'tags.jsonl').read_text().splitlines()
+    assert json.loads(row)['tags'] == [tag]
+    assert run.state['camera_status'].endswith('the phone stopped sending')
+
+
+@pytest.mark.parametrize('options, complaint', [
+    (['--avoid'], '--avoid needs --tags'), (['--tags', 'tags.json'], '--tags needs --phone')])
+def test_tags_need_a_phone(capsys, options, complaint):
+    with pytest.raises(SystemExit):
+        explorer.parse(['--floor', '2', *options])
+    assert complaint in capsys.readouterr().err
 
 
 def test_records_what_the_phone_app_sends(tmp_path, monkeypatch):
@@ -489,8 +526,8 @@ def test_recording_is_enough_to_rebuild_the_run(simulate):
         assert math.dist(track[latest], (d['x'], d['y'])) < 0.002
     assert rolled * run.dash.metres_per_tick == pytest.approx(files.summary['path_m'], rel=0.06)
     source = run.recording.folder / 'source'
-    assert {'explorer.py', 'page.html', 'wonder_dash_driver/protocol.py'} \
-        <= set(files.meta['source_sha256'])
+    assert {'explorer.py', 'page.html', 'phone_map.py', 'tags.py',
+            'wonder_dash_driver/protocol.py'} <= set(files.meta['source_sha256'])
     for name, digest in files.meta['source_sha256'].items():
         assert hashlib.sha256((source / name).read_bytes()).hexdigest() == digest
 
@@ -614,7 +651,9 @@ def test_whole_program_with_the_page(tmp_path, how):
     program = subprocess.Popen(
         [sys.executable, str(ROOT / 'exploration' / 'explorer.py'), '--floor', '1.8', '--fake',
          '--start-heading', '57', '--port', '0', '--prediction', 'it works'],
-        cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        # As if a script had started it in the background. It must listen to SIGINT all the same.
+        preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_IGN))
     lines = []
     try:
         while not (lines and lines[-1].startswith('open ')):
