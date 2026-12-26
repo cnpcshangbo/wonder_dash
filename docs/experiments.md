@@ -1,0 +1,256 @@
+# Experiments
+
+Five experiments for a robotics course or a first research project. Each has a question, a
+procedure, a way to analyse the data, and an honest status.
+
+| # | Experiment | Question | Needs | Status |
+|---|---|---|---|---|
+| 1 | [Odometry](#1-odometry-calibration) | How far did it really go? | Robot, tape | Procedure ready. Our own runs lack the tape |
+| 2 | [Infrared](#2-infrared-and-obstacles) | At what distance does it see an obstacle? | Robot, tape, paper | Procedure ready. We have one rough run |
+| 3 | [Exploration](#3-frontier-exploration) | Which place should it visit next? | Simulator, then robot | Done once, 90 s |
+| 4 | [Phone](#4-phone-against-odometry) | Do two position sensors agree? | Robot, phone | Done once, in the same run |
+| 5 | [Loop closure](#5-apriltag-loop-closure) | Does recognising a place reduce the error? | Robot, phone, printed tags | **Planned** |
+
+There is no SLAM here yet: experiments 1 to 4 build and test the parts, and 5 is the first step
+that corrects a position.
+
+## Rules for every experiment
+
+1. **Read [Safety](safety.md)**, also the part about programs that choose their own way.
+2. **Write the prediction first**, with a number, and what would prove you wrong.
+3. **Change one thing at a time.**
+4. **Record everything**, including runs that fail. A run without a recording does not count.
+5. **Measure the truth separately.** The robot cannot find its own error. Use a tape, floor marks
+   or a fixed camera.
+6. **Repeat.** At least five times for a claim about accuracy. Report every run, not the best one.
+
+For each run keep: date, what changed, prediction, floor and its measurements, the exact program
+and settings, the recording, the tape readings with the person who took them, and why the run
+ended.
+
+Without a robot, start the simulated one as in the [Quickstart](../README.md#quickstart). It has
+an empty floor, no wheel slip and no phone, so it is good for testing programs and useless for
+measuring accuracy. Or work on [our recorded run](../data/frontier-run2/README.md): experiments 1,
+3 and 4 can be analysed with it.
+
+## 1. Odometry calibration
+
+**Question.** The driver adds up small wheel movements to know where it is. How wrong is that, and
+which of its constants causes the most error?
+
+**Predict** the gap between start and end after a 0.5 m square, in centimetres.
+
+**Do**
+
+1. Measure the length of an encoder tick with a tape, and the track width from a long turn. The
+   [hardware checklist](hardware_checklist.md) describes both, under A3 and "Calibrating turns".
+2. Mark the start with a tape cross and a line for the direction.
+3. Start the recording. It keeps running until you press Ctrl-C:
+
+   ```bash
+   ros2 bag record /dash/odom /dash/imu /dash/joint_states
+   ```
+
+   In a second terminal, drive one side and one corner. Do both four times for a square:
+
+   ```bash
+   ros2 action send_goal /dash/drive_distance \
+     wonder_dash_msgs/action/DriveDistance "{distance: 0.5}"
+   ros2 action send_goal /dash/turn wonder_dash_msgs/action/Turn "{angle: 1.5708}"
+   ```
+
+4. Measure the real gap, forwards and sideways. Do five squares to the left and five to the right.
+
+**Analyse.** Compare the real gap with the one `odom` claims. Are the gaps of the left and the
+right squares mirror images? Then the robot turns too far, or not far enough, at every corner. If
+they are not, it also curves while driving straight. Driving both ways to tell these apart is the
+idea of a well-known test by Borenstein and Feng (1996).
+
+**Counts as a result:** ten gaps measured with a tape, the spread as well as the mean, and the
+same again after correcting one constant.
+
+**What we have.** The tick is 0.192 mm, give or take 0.005, from one camera measurement. One 0.5 m
+square, by odometry only. And from the exploration run, the effect of the track width on a path of
+2.2 m with about five full turns:
+
+| Track width assumed | End of the path, compared with the robot's own position |
+|---|---|
+| 90 mm | 19.0 cm away |
+| 94 mm | 6.8 cm away |
+| 98 mm | 10.5 cm away |
+| None: the robot's own heading instead | 0.9 cm away |
+
+The formula is in [Results](results-exploration.md#how-the-numbers-were-worked-out), the ticks are
+in [data/frontier-run2](../data/frontier-run2/README.md). Find the track width that fits best,
+then ask whether the fit makes it true.
+
+## 2. Infrared and obstacles
+
+**Question.** From what distance does the robot see a white, a black and a wooden obstacle?
+
+**Predict** for each surface the distance at which the sensor first notices it.
+
+**Do.** Put the obstacle upright, start with the robot touching it, and back away slowly while
+recording `/dash/odom`, `/dash/range/front_left`, `/dash/range/front_right` and
+`/dash/range/rear`. The procedure and our first numbers are in the [hardware
+checklist](hardware_checklist.md#calibrating-the-infrared-sensors).
+
+**Analyse.** Plot the raw value against distance for every surface. Light spreads out, so try
+*value = k ÷ distance²*. With one obstacle we found k between 4500 and 5300, with the distance in
+centimetres. Then choose a limit at which the robot should stop: how far can it still roll, and
+how far away is a *black* wall at that value?
+
+**Counts as a result:** three runs per surface, the distance at which each was noticed in the
+worst of them, and a limit with a reason.
+
+**What we have.** One obstacle, one run. In the exploration run the sensor read 48 with something
+roughly 10 cm ahead, and the program did nothing, because its limit was 60. That limit was a
+guess. This experiment replaces guesses like it.
+
+## 3. Frontier exploration
+
+**Question.** Where should a robot go next to see the most new floor in 90 seconds?
+
+**The method**, after Yamauchi (1997). Divide the floor into cells of 5 cm: unknown, free or
+occupied. A *frontier* is a free cell next to an unknown one.
+
+```text
+repeat until the time is up:
+    mark the cells under the robot as free
+    if there is no goal, or the goal is closer than 8 cm:
+        goal = the nearest frontier that is more than 15 cm away
+    turn towards the goal; drive when it is less than about 30 degrees off
+```
+
+Our program is in [exploration/](../exploration/README.md). It is plain Python, not a ROS 2 node,
+and runs without a robot:
+
+```bash
+python3 exploration/explorer.py --floor 1.8 --fake
+```
+
+> [!IMPORTANT]
+> **This version of the program has not driven a real robot.** The real run used an earlier one.
+> The tests show the same decisions and commands for the same sensor data, and nothing more.
+
+The method is also short enough to write yourself: read `/dash/odom`, publish `/dash/cmd_vel` at
+20 Hz.
+
+**Predict** the number of cells covered, and the seconds spent turning on the spot.
+
+**Do**
+
+1. Start with the simulated robot, with our program or your own. Your own must end the run on:
+   time limit, leaving the map, half a second without `odom`, or a key press. Test each of them
+   before a real robot moves.
+2. Test the steering from **several start headings**, at least 0°, 90° and 180°. In our first real
+   run this was the likely fault; at 0° it stays invisible.
+3. Mark the start with a cross. Close off a clear square of at least 1.8 × 1.8 m.
+4. Run it on the real robot, with an adult in reach, recording everything. Our program always asks
+   for **0.12 m/s**. Do not let your own go faster than that with a phone on top.
+5. Measure the real end position with a tape.
+
+**Analyse**
+
+- **Gain:** metres closer to the goal per metre driven. Close to +1 means the steering works; -1
+  means it drives away.
+- **Coverage** over time, not only at the end.
+- **Where the time went:** turning on the spot, or driving.
+
+[`tools/analyze_exploration.py`](../tools/analyze_exploration.py) works all of this out and draws
+the map. For a recording of our program:
+
+```bash
+python3 exploration/export.py runs/<your run> data/my-run
+python3 tools/analyze_exploration.py data/my-run
+```
+
+**What we have.** One real run: gain 0.999, 186 cells, 75% of the time turning on the spot.
+Details in [Results](results-exploration.md).
+
+**Change one thing.** The nearest goal is often behind the robot. What if it takes the goal it can
+*reach soonest*, turning included?
+
+*cost = distance ÷ driving speed + angle to turn ÷ turning speed*
+
+| In 90 s | Nearest, 80 simulated runs | Nearest, 1 real run | Soonest, 80 simulated runs |
+|---|---|---|---|
+| Cells covered | 169 to 277 | 186 | 275 to 454 |
+| Turning on the spot | 62 to 71 s | 67 s | 28 to 54 s |
+| Path | 2.2 to 3.2 m | 2.2 m | 4.1 to 7.1 m |
+
+`python3 exploration/simulate.py` repeats the simulated columns in a few seconds, and `--goals
+soonest` selects the second rule.
+
+**The last column has not been tested on a real robot.** The simulated floor is a clear square of
+1.8 m; the real one was narrower in places. In the one case we can compare, the real run lies
+inside the simulated range, in its lower half for area. Our prediction for the real run is written
+down: 285 cells or more and at most 55 s of turning supports the idea; 225 cells or fewer, or 61 s
+or more of turning, refutes it; anything else decides nothing.
+
+**Counts as a result:** both rules, same floor, same start, at least five runs each, in mixed
+order so that an emptying battery does not favour one of them.
+
+## 4. Phone against odometry
+
+**Question.** The phone works out its position from camera and motion sensors, the robot from its
+wheels. How far apart are they, and what does that tell you?
+
+**Predict** the median distance between the two paths after one minute.
+
+**Do**
+
+1. Mount the phone and check its picture: [Hardware](hardware.md#mount-the-phone).
+2. Start the recording of the phone (`imuninn record -o run.mcap`) and of the robot. Both
+   recordings need a common clock. Check that before the run, for example with one quick turn that
+   shows in both.
+3. Stand still for 5 s, then drive a path with straight parts and turns: a square, or experiment
+   3.
+4. Measure the end position with a tape.
+
+**Analyse**
+
+1. **The axes differ.** ARKit's directions depend on where the phone pointed when its app started.
+   Find the angle and offset that bring the paths together.
+2. **Do not test on the data you fitted.** Take the angle from the first half, measure the
+   distance in the second, then swap. In our run the fit alone said 0.8 cm, the fair test 2.0 and
+   4.2 cm.
+3. The camera does not sit on the point the robot turns around. When the robot turns on the spot,
+   the phone moves on a small circle. Its radius tells you where the camera sits.
+4. Compare both with the tape. Only this step says which one is better.
+
+**Counts as a result:** the distance on data not used for fitting, plus tape readings for at least
+five runs.
+
+**What we have.** One run without tape, [with its data](../data/frontier-run2/README.md): median
+2.0 and 4.2 cm, at most 7.4 cm. In an earlier 0.25 m square the phone missed about 0.4 m of motion
+without any warning. So agreement in one run is not a promise for the next. We cannot say that
+either sensor is better.
+
+**Go further.** Take the angle from only the first 20 seconds with driving in them. How much worse
+does the rest get? A robot that wants to use the phone while driving has no more than that.
+
+## 5. AprilTag loop closure
+
+**Planned. Nothing has been measured yet.**
+
+**Question.** When the robot sees a printed marker again, it knows that it has been here before.
+Does that knowledge make its path more accurate, measured with a tape?
+
+The full design, with stages, test and reasons why it may fail, is in [AprilTag loop
+closure](apriltag-loop-closure.md). Its first stage needs only paper, tape and recordings, so a
+class could do it before any of the software exists.
+
+## If you repeat one of these
+
+Results from a second robot are worth more to this project than more runs on ours, also when they
+contradict us. [Contributing](../CONTRIBUTING.md) says how to report them.
+
+## References
+
+- J. Borenstein and L. Feng, "Measurement and correction of systematic odometry errors in mobile
+  robots", *IEEE Transactions on Robotics and Automation* 12(6), 1996, pp. 869–880.
+  [doi:10.1109/70.544770](https://doi.org/10.1109/70.544770)
+- B. Yamauchi, "A frontier-based approach for autonomous exploration", *Proc. IEEE Int. Symp.
+  Computational Intelligence in Robotics and Automation (CIRA)*, 1997, pp. 146–151.
+  [doi:10.1109/CIRA.1997.613851](https://doi.org/10.1109/CIRA.1997.613851)

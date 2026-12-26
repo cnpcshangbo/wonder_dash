@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ros:
+    name: ROS 2 ${{ matrix.distro }}
+    runs-on: ubuntu-latest
+    container: docker.io/library/ros:${{ matrix.distro }}-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [jazzy, lyrical, rolling]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          apt-get update
+          rosdep update --rosdistro "$ROS_DISTRO"
+          rosdep install --from-paths . --ignore-src -y --rosdistro "$ROS_DISTRO"
+      - name: Build and test
+        run: docker/test.sh
+
+  python:
+    name: Python ${{ matrix.python }}, bleak ${{ matrix.bleak }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {python: '3.12', bleak: '0.21.1'}     # Ubuntu 24.04
+          - {python: '3.13', bleak: '3.1.0'}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install bleak==${{ matrix.bleak }} pytest
+      - name: Test the parts that need no ROS
+        env:
+          PYTHONPATH: wonder_dash_driver
+        run: >
+          python -m pytest wonder_dash_driver/test tools exploration
+          --ignore wonder_dash_driver/test/test_flake8.py
+          --ignore wonder_dash_driver/test/test_pep257.py

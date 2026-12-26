@@ -1,0 +1,127 @@
+# A robotics course without building a robot
+
+A route through mobile robotics that spends its time on algorithms and experiments, not on
+assembly. **It is a proposal. Nobody has taught it yet**, and some modules wait for software that
+does not exist yet; the table says which.
+
+For students who can write simple Python programs: upper secondary school, a first university
+course, or a club. For younger children, use it as a demonstration that an adult runs.
+
+## Why the risk is low
+
+| Usual trouble | Here |
+|---|---|
+| Weeks go into assembly, soldering and wiring | The robot comes assembled. The phone is held on with rubber bands |
+| A broken part stops a team | The simulated robot takes the same commands, so the programming goes on |
+| Every robot behaves differently because it was built differently | Same robot for everyone. Each still needs its own calibration, and that is module 3 |
+| Fast or heavy robots | 0.8 kg, and the driver limits it to 0.2 m/s |
+| The course depends on a big result at the end | Every module ends with its own measurement or program |
+
+**Low is not zero.** Plan for these:
+
+| What can happen | What to do |
+|---|---|
+| The robot keeps driving when Bluetooth or the program fails | Closed-off floor, an adult or partner within reach. Read [Safety](safety.md) with the students |
+| New Bluetooth connections drop; five of our first ten did | Allow time, start again. The driver waits 3 s before it moves |
+| Two teams drive each other's robots | One network number per team, and each robot's own `address`. See [Install](install.md#keep-robots-apart-on-one-network) |
+| Many robots in one room | Not tried. Test it before the first lesson |
+| The maker changes the robot's software | Dash's protocol is not official. Test after every update of the robot |
+| Phones film the room and stream it over Wi-Fi | Private network, school-owned phones, permission first. Modules 1 to 5 need no phone |
+
+## What a team needs
+
+One Dash, one computer with Bluetooth LE, about 2 × 2 m of floor that can be closed off, a
+tape measure, painter's tape, and white and black paper. From module 6 on also a phone; only the
+iPhone 13 has been tried. Two or three students per robot is our guess. [Hardware](hardware.md)
+has the details.
+
+## Modules
+
+| # | Module | Needs | Ready today? |
+|---|---|---|---|
+| 1 | Talk to a robot: topics, services, actions | Simulator | Yes |
+| 2 | First drive, and how it stops | Robot | Yes. The present driver still has to be tried on a real robot |
+| 3 | How far did it really go? Odometry | Robot | Yes. We have not done all of it with a tape ourselves |
+| 4 | What does infrared see? | Robot | Yes. We have one rough run |
+| 5 | Where to go next? Frontier exploration | Simulator, then robot | Yes for the simulator. On a real robot, earlier versions of our program ran twice, once successfully |
+| 6 | Two answers to "where am I?" Wheels and phone | Robot, phone | Yes with our recording. With your own phone: nobody has repeated it |
+| 7 | Recognise a place: AprilTags and loop closure | Robot, phone | Planned |
+| 8 | Combine sensors, and know how sure you are | Recordings | Planned |
+| 9 | Learn to explore: reinforcement learning | Simulator | Idea |
+
+Modules 1 to 4 make a short course that depends on nothing that is missing. Each module takes one
+or two sessions, by estimate. [Experiments](experiments.md) has the procedures and
+[What students learn](learning.md) the ideas behind them.
+
+### 1. Talk to a robot
+
+- **Do:** Start the simulated robot with the [Quickstart](../README.md#quickstart). List its
+  topics, watch `odom` and send it 0.5 m forward. Then write a program that drives a square with
+  the two actions.
+- **Hand in:** the program, and a plot of the path from `odom`.
+- **Think about:** the path closes to about a millimetre. The simulated robot never slips, so where
+  does that millimetre come from? What will a real floor add?
+
+### 2. First drive, and how it stops
+
+- **Do:** Drive the real robot from the keyboard. Try each way of stopping it: let go of the key,
+  emergency stop, pick it up, end the program.
+- **Hand in:** a table of what stopped it and how far it rolled on.
+- **Think about:** which of these can the driver still do when Bluetooth is gone? None, and that is
+  the lesson.
+
+### 3. How far did it really go?
+
+- **Do:** Find the length of one encoder tick with a tape, then drive a 0.5 m square five times and
+  measure the real gap to the start each time.
+- **Hand in:** tick length with its uncertainty; all five gaps next to what `odom` claimed.
+- **Think about:** the driver stops when its own odometry says so. Why can that number never show an
+  error?
+
+### 4. What does infrared see?
+
+- **Do:** Record a sensor while backing away slowly from white paper, black paper and wood. Fit a
+  curve for each.
+- **Hand in:** the three curves, and the farthest distance at which each surface is still seen.
+- **Think about:** a dark wall should reflect less, so the robot may notice it later. Which error is
+  dangerous, too near or too far?
+
+### 5. Where to go next?
+
+- **Do:** Keep a grid of 5 cm cells: unknown, free or occupied. Pick the nearest free cell that
+  touches the unknown, drive there, repeat. Start in the simulator, where the floor is empty.
+  [Our program](../exploration/README.md) is there to compare with, or to start from.
+- **Hand in:** the map, the cells covered in 90 s, and how that time divides into driving and
+  turning.
+- **Compare:** in our run the robot spent 75% of the time turning on the spot, because the nearest
+  cell was often behind it. Can you do better? Write down your prediction before you test it.
+
+### 6. Two answers to "where am I?"
+
+- **Do:** Drive with the phone on and record both paths, or take
+  [our recording](../data/frontier-run2/README.md). The paths have different axes: find the angle
+  between them from one half of the run, and test it on the other half.
+- **Hand in:** the distance between the paths over time, on the half that was not used for fitting.
+- **Think about:** if they agree, are they right? What would a tape measure add?
+
+### 7 to 9. Not ready
+
+[AprilTag loop closure](apriltag-loop-closure.md) and [research directions](research-directions.md)
+say what is planned. For reinforcement learning there is one useful piece already: the simulated
+robot in `fake.py` works without ROS and can run faster than real time. An environment for
+training, with obstacles, still has to be written.
+
+## Grade the evidence, not the robot
+
+- A prediction written down **before** the run counts; one written afterwards does not.
+- All runs are reported, not the best one.
+- Every distance says how it was measured.
+- A failed run with a recording and an explanation is worth more than a success without one.
+
+## Before the first lesson
+
+1. Work through modules 1 to 4 yourself, with the robots and computers the class will use.
+2. Start all robots at once in the classroom, and check that each answers only to its own team.
+3. Close off the floor, and try whether the robot can push its way out.
+4. Get permission for phones and cameras.
+5. Charge the robots, and keep one spare.

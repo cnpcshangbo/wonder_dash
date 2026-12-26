@@ -1,0 +1,125 @@
+# Results: the exploration run of 2026-12-26
+
+One Dash, one iPhone 13 held on by rubber bands, 90 seconds. The robot chose its own way with
+frontier exploration and steered by its own odometry. **One run, not repeated, no tape measure.**
+The phone's pose was recorded and not used.
+
+![Covered cells, goals, and the paths by odometry and phone](assets/map-run2.png)
+
+*Green is where the robot's body has been, not what a camera saw. The phone's path is turned to
+fit the odometry over the whole run, which makes the two look closer than the test further down.*
+
+## The question
+
+An earlier run left its map after an unknown time. A likely cause was found in the code: positions
+were in the robot's own axes, but the heading counted from where it started. If it starts facing
+the wrong way, such a robot drives away from its goals. One line was changed. Before the run we
+wrote down:
+
+| | |
+|---|---|
+| Prediction | Gain between 0.87 and 0.98; ends by the time limit |
+| Supports the fix | Gain of 0.7 or more over at least 30 s, limit of the map not passed |
+| Refutes it | Gain of 0 or less |
+| Anything else | No verdict |
+
+**Gain** is how many metres the robot gets closer to its goal per metre it drives: +1 is straight
+towards it, -1 straight away. It is the median over windows of half a second in which the robot
+moved more than 3 cm.
+
+**Verdict: supported.** The gain was 0.999, a little above the predicted range. Without the fix,
+the simulation gave -1.0 from the same start heading. The run does not prove what went wrong the
+first time, because the first run was not recorded.
+
+## Numbers
+
+| What | Result | By |
+|---|---|---|
+| Gain | 0.999, median of 14 windows, lowest 0.87 | Odometry |
+| Gain seen by the phone | 0.960 and 0.995 for the two parts of the run | Phone, axes from the other part |
+| Ended by | Time limit, 90 s | |
+| Covered | 186 cells of 5 cm = 0.47 m² | Odometry |
+| Path | 2.2 m, 18 goals | Odometry |
+| Farthest from the start | 0.41 m along one axis; the stop was set at 0.65 m | Odometry |
+| Turning on the spot | 67 of 90 s, 75% | Commands sent |
+| Returned to an earlier place | Never | Odometry |
+
+The robot covers little because it mostly turns: the nearest goal is often behind it. An improved
+rule is [ready but only simulated](experiments.md#3-frontier-exploration).
+
+The run used an earlier version of the program in [exploration/](../exploration/README.md), with
+an older copy of the driver. The present version makes the same 1,782 decisions from the same
+sensor data. It has not driven a real robot.
+
+## Phone against odometry
+
+ARKit's axes point wherever the phone did when its app started. The angle to the robot's axes has
+to be measured in every run. To test it fairly, we took it from one part of the run and measured
+the distance between the two paths in the other part:
+
+| Angle from | Angle | Tested on | Distance apart, median | At most |
+|---|---|---|---|---|
+| 10 to 45 s | 184.6° | 45 to 90 s | 4.2 cm | 7.4 cm |
+| 45 to 90 s | 180.1° | 10 to 45 s | 2.0 cm | 3.9 cm |
+
+- **Fitting and testing on the same data would have said 0.8 cm.** That fit has more freedom, and
+  it has seen the answers.
+- The first 10 s are left out. While the robot turned for the first time, the phone's position
+  shifted by about 5 cm. We do not know why; the phone may have slipped.
+- The phone measured 2 to 3% less distance than the robot. Which is right is unknown.
+- **Agreement is not accuracy.** Both could be wrong together. Only a tape measure or a fixed
+  camera could tell, and this run had no tape readings.
+
+## Wheels alone
+
+The robot reports a position, and it also reports the raw encoder ticks. Working out the path from
+ticks alone shows how much depends on the distance between the wheels, the track width:
+
+| Heading from | Distance from the robot's own position at the end |
+|---|---|
+| The robot's own heading | 0.9 cm |
+| Wheels, track width 94 mm | 6.8 cm |
+| Wheels, 98 mm | 10.5 cm |
+| Wheels, 90 mm | 19.0 cm |
+
+Four millimetres matter, because the robot turned about 1,770° in total. This says how well the
+calculation matches the robot's own, not which one is true.
+
+## Something close by
+
+At 42 s the front infrared sensor read 48. Our program marks an obstacle from 60 and turns away
+from 100, so it did nothing. By an earlier rough calibration, 48 means about 10 cm. The robot
+turned away because its next goal lay elsewhere. Those limits are too high for this robot.
+
+## What this run does not show
+
+- That the map is right. Nothing was checked against the real floor.
+- That the method avoids obstacles. It met one at most and ignored it.
+- SLAM. Nothing corrected the odometry, and there was no loop closure.
+- That it works every time, or on another robot.
+
+## How the numbers were worked out
+
+From the recording in [data/frontier-run2](../data/frontier-run2/README.md). Check them yourself;
+it needs nothing but Python:
+
+```bash
+python3 tools/analyze_exploration.py data/frontier-run2
+```
+
+With `--svg map.svg` it also draws the map above. How it works:
+
+- **Gain.** Every 0.5 s take the position *p* and the goal *g*. For two readings in a row with the
+  same goal: (|p₁ − g| − |p₂ − g|) ÷ |p₂ − p₁|. Leave out steps under 3 cm. Take the median.
+  Positions between two packets are interpolated. One step is right at the limit, so another way
+  of reading positions gives 12 or 13 windows instead of 14; the gain stays 0.999.
+- **Covered cells.** Count the cells of 5 cm in a square of 5 × 5 around the robot's centre, at
+  every position. That is about the size of the robot.
+- **Angle between phone and robot.** Write positions as complex numbers: *p* from the robot, *q*
+  from the phone at the same moment. Subtract the mean from each. The angle is that of the sum of
+  conj(p) · q. No scale is fitted.
+- **Distance between the paths.** Turn and move the phone's path by the angle and offset found in
+  the *other* part of the run. Compare 20 times a second. The robot's packets arrive about 0.05 s
+  after the phone's pictures, which is allowed for.
+- **Wheels alone.** With left and right movement *l* and *r* since the last packet and track width
+  *w*: turn by (r − l) ÷ w and move by (l + r) ÷ 2 in the middle direction.
