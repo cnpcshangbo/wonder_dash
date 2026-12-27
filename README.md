@@ -228,6 +228,19 @@ docker run --rm --init -v "$PWD":/src:ro wonder_dash_dev:jazzy /src/docker/test.
 This builds everything and runs the tests with the simulated robot, the same way the continuous
 integration does. On Fedora, Podman needs the extra option from the Quickstart here too.
 
+On another Linux distribution, [distrobox.ini](distrobox.ini) makes a Jazzy box that shares your
+home directory, so a clone under it works inside the box at the same path. It needs
+[Distrobox](https://distrobox.it/) and Podman on the host (Docker is untested). From the root of
+the clone:
+
+```bash
+distrobox assemble create
+distrobox enter wonder-dash-jazzy -- bash docker/test.sh
+```
+
+Tested on Fedora 42. Inside the box, bleak can reach the host's Bluetooth service and connect to
+a real Dash; run `source /opt/ros/jazzy/setup.bash` before using `ros2` there.
+
 | Tested with | |
 |---|---|
 | ROS 2 Jazzy, Python 3.12, bleak 0.21.1 | All tests except those for finding tags, which need OpenCV |
