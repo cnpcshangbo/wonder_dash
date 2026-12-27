@@ -22,7 +22,11 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
-          rosdep update --rosdistro "$ROS_DISTRO"
+          # The download server is sometimes busy, so try more than once.
+          for pause in 10 30 60 0; do
+            rosdep update --rosdistro "$ROS_DISTRO" && break
+            sleep "$pause"
+          done
           rosdep install --from-paths . --ignore-src -y --rosdistro "$ROS_DISTRO"
       - name: Build and test
         run: docker/test.sh
