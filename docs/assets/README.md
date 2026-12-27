@@ -9,7 +9,7 @@ documents link to them.** A file that still says `WONDER_DASH_PLACEHOLDER` hasn'
 | `phone-mount.jpg` | The phone in its rubber bands | 800 × 500 | Done, 2026-12-25 |
 | `demo-fixed-camera.gif` | Robot with phone, driving and turning on command | 480 × 270, 8 to 12 s, under 5 MB | Done, 2026-12-25. To be replaced by a video of an exploration run |
 | `demo-phone-onboard.gif` | The view from the phone | 480 × 270, 8 to 12 s, under 5 MB | Planned. Nothing recorded yet; the file says so |
-| `demo-replay.gif` | The map growing, with both paths | 480 wide, 10 to 15 s, under 5 MB | Done, from the recording |
+| `demo-replay.gif` | The map growing, with both paths | 480 wide, 10 to 17 s, under 5 MB | Done, from the recording of the run at 19:28 on 2026-12-26 |
 | `map-run2.png` | Finished map of the run | 1280 × 1472 | Done, from the recording |
 | `architecture.svg` | Parts and connections, with planned ones marked | About 1200 wide | Done |
 
@@ -65,9 +65,10 @@ The present file shows a drive on command, not an exploration. For the video tha
 - Source: the recording, not a video of a screen.
 - Shows: covered cells appearing, current goal, robot with its direction, path by odometry
   (blue) and by phone (orange), time since the start, number of cells.
-- The phone's path is turned by the measured angle of that run. Never just swap the signs of x
-  and y: the angle is different in every run.
-- Written in the picture: `Phone: recorded, not fused`, and the speed.
+- The phone's path is drawn as the program's page showed it: in ARKit's own axes, moved to the
+  same start and not turned. The picture says `ARKit trajectory, not aligned`. If a path is turned
+  to fit, as in `map-run2.png`, the picture has to say that instead.
+- Written in the picture: date and time of the run, `Phone: recorded, not fused`, and the speed.
 - Colours as in `map-run2.png`, so that readers learn them once.
 - Text description: "The map growing as the robot explores, with the paths from wheels and
   phone".

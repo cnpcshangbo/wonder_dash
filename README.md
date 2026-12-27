@@ -24,15 +24,17 @@ teach and test odometry, mapping and exploration with the pair. There's nothing 
 
 ## Demo
 
-| Dash with the phone | From the phone on the robot | Replay of the exploration run |
+| Dash with the phone | From the phone on the robot | Replay of an exploration run |
 |---|---|---|
 | ![Dash with a phone on its back drives a short way and turns half round](docs/assets/demo-fixed-camera.gif) | ![Planned: the view from the phone on the robot, not recorded yet](docs/assets/demo-phone-onboard.gif) | ![The map growing as the robot explores, with the paths from wheels and phone](docs/assets/demo-replay.gif) |
 
 The clip on the left is a real drive from 2026-12-25. Dash follows commands there, a short drive
 and half a turn; it isn't exploring. We haven't recorded the middle one yet. The one on the right
-isn't video: it's drawn from the recording of 2026-12-26, when the robot picked its own way and
-always headed for the nearest edge of the area it hadn't covered. [Here are the
-numbers](docs/results-exploration.md).
+isn't video: it's drawn from the recording of a run on 2026-12-26 at 19:28, when the robot picked
+its own way and always headed for the nearest edge of the area it hadn't covered. The orange line
+is where the phone thought it was, in ARKit's own axes and not aligned with the robot's. In this
+run the two sets of axes happened to point almost the same way, which they usually don't. [Here
+are the numbers](docs/results-exploration.md#the-run-in-the-replay).
 
 ## What works today
 
@@ -146,9 +148,10 @@ ros2 service call /dash/e_stop std_srvs/srv/SetBool "{data: true}"
 
 ## Measured results
 
-All of this comes from one robot. We have six recorded exploration runs, and only one or two of
-everything else. No distance was checked with a tape, and nobody else has repeated any of it.
-Where a number is only the robot's own claim, the table says so.
+All of this comes from one robot. The exploration figures come from six recorded runs, and we have
+only one or two of everything else. The run in the replay above came later and isn't counted. No
+distance was checked with a tape, and nobody else has repeated any of it. Where a number is only
+the robot's own claim, the table says so.
 
 | What | Result | How sure |
 |---|---|---|
@@ -220,7 +223,7 @@ docker run --rm --init -v "$PWD":/src:ro wonder_dash_dev:jazzy /src/docker/test.
 ```
 
 This builds everything and runs the tests with the simulated robot, the same way the continuous
-integration does.
+integration does. On Fedora, Podman needs the extra option from the Quickstart here too.
 
 | Tested with | |
 |---|---|

@@ -49,9 +49,8 @@ python3 exploration/simulate.py --boxes 3 --floor 2.0
 
 If the page says PICK UP THE ROBOT, do it at once. Hold it by the body, not by the wheels. Do the
 same if the program or the computer dies while the robot drives: nothing else stops it then, and
-nothing starts the program again. Linux may keep
-the old connection open. If the program cannot find the robot afterwards, run
-`bluetoothctl disconnect <address>` first.
+nothing starts the program again. Linux may keep the old connection open. If the program cannot
+find the robot afterwards, run `bluetoothctl disconnect <address>` first.
 
 ## Options
 

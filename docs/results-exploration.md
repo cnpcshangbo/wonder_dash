@@ -28,9 +28,9 @@ wrote down:
 towards it, -1 straight away. It is the median over windows of half a second in which the robot
 moved more than 3 cm.
 
-The result supports the fix. The gain was 0.999, a little above the predicted range. Without the fix,
-the simulation gave -1.0 from the same start heading. The run doesn't prove what went wrong the
-first time, because the first run wasn't recorded.
+The result supports the fix. The gain was 0.999, a little above the predicted range. Without the
+fix, the simulation gave -1.0 from the same start heading. The run doesn't prove what went wrong
+the first time, because the first run wasn't recorded.
 
 ## Numbers
 
@@ -121,6 +121,31 @@ These recordings are not published.
   robot did *not* report a bump. The program noticed by comparing heading and wheels, and stopped.
 - Obstacles were neither marked nor avoided, although there were some on the floor. [Seeing
   obstacles](obstacles.md) explains what follows from that.
+
+## The run in the replay
+
+The replay in the [README](../README.md#demo) shows a later run, from 19:28 the same day. It used
+the same program as run 6, set to a floor of 2.0 m and an infrared limit of 30. It isn't counted in
+the six runs above or anywhere else in these documents, and its recording isn't published.
+
+| What | Result |
+|---|---|
+| Ended by | Time limit, 90 s |
+| Gain | 0.999, median of 12 windows, lowest 0.89 |
+| Covered | 171 cells, 0.43 m² |
+| Turning on the spot | 69 s, 77% |
+| Path | 2.1 m |
+| Phone against odometry, not aligned | Median 1.3 cm, 2.4 cm at the end, at most 3.7 cm |
+| Phone against odometry, tested like run 1 | Median 2.0 and 1.9 cm, at most 3.8 cm |
+
+The row "not aligned" is partly luck. The phone's path is drawn in ARKit's own axes and only moved
+to the same starting point. In this run those axes were within 2° of the robot's. In run 1 they
+were off by about 180°, and the same comparison there gives 87 cm at the end. The last row is the
+fair one, and it looks much like run 1.
+
+As before, there was no tape measure, so this shows that phone and wheels agree and not that either
+is right. The front infrared sensors never read more than 7. Nobody noted whether there were
+obstacles on the floor.
 
 ## What these runs do not show
 
