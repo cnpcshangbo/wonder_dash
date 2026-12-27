@@ -24,13 +24,13 @@ wrote down:
 | Refutes it | Gain of 0 or less |
 | Anything else | No verdict |
 
-**Gain** is how many metres the robot gets closer to its goal per metre it drives: +1 is straight
+*Gain* is how many metres the robot gets closer to its goal per metre it drives: +1 is straight
 towards it, -1 straight away. It is the median over windows of half a second in which the robot
 moved more than 3 cm.
 
-**Verdict: supported.** The gain was 0.999, a little above the predicted range. Without the fix,
-the simulation gave -1.0 from the same start heading. The run does not prove what went wrong the
-first time, because the first run was not recorded.
+The result supports the fix. The gain was 0.999, a little above the predicted range. Without the fix,
+the simulation gave -1.0 from the same start heading. The run doesn't prove what went wrong the
+first time, because the first run wasn't recorded.
 
 ## Numbers
 
@@ -50,7 +50,7 @@ rule is [ready but only simulated](experiments.md#3-frontier-exploration).
 
 The run used an earlier version of the program in [exploration/](../exploration/README.md), with
 an older copy of the driver. The present version makes the same 1,782 decisions from the same
-sensor data. It has not driven a real robot.
+sensor data. It hasn't driven a real robot.
 
 ## Phone against odometry
 
@@ -63,10 +63,10 @@ the distance between the two paths in the other part:
 | 10 to 45 s | 184.6° | 45 to 90 s | 4.2 cm | 7.4 cm |
 | 45 to 90 s | 180.1° | 10 to 45 s | 2.0 cm | 3.9 cm |
 
-- **Fitting and testing on the same data would have said 0.8 cm.** That fit has more freedom, and
+- Fitting and testing on the same data would have said 0.8 cm. That fit has more freedom, and
   it has seen the answers.
 - The first 10 s are left out. While the robot turned for the first time, the phone's position
-  shifted by about 5 cm. We do not know why; the phone may have slipped.
+  shifted by about 5 cm. We don't know why; the phone may have slipped.
 - The phone measured 2 to 3% less distance than the robot. Which is right is unknown.
 - **Agreement is not accuracy.** Both could be wrong together. Only a tape measure or a fixed
   camera could tell, and this run had no tape readings.
@@ -108,24 +108,24 @@ These recordings are not published.
 | 5, infrared limit 30 | Time limit | 0.981 | 163 | 69 s | 2.1 m | 4 |
 | 6, infrared limit 30 | "Turned without its wheels", 32 s | 1.000 | 99 | 26 s | 0.7 m | 7 |
 
-- **The steering works repeatedly.** Four runs of 90 s, gain 0.98 or more in each. By odometry
+- The steering works repeatedly. Four runs of 90 s, gain 0.98 or more in each. By odometry
   only, as before.
-- **The simulation promises too much area.** On a floor of 2.0 m, 80 simulated runs covered 190 to
+- The simulation promises too much area. On a floor of 2.0 m, 80 simulated runs covered 190 to
   344 cells; the three real ones 163 to 189. The simulated robot drives about 15% faster between
   its turns, which explains part of it.
-- **The stop after a bump works.** In run 4 the robot reported a bump or stall while it turned on
+- The stop after a bump works. In run 4 the robot reported a bump or stall while it turned on
   the spot. The stop command went out within 20 ms, and 0.2 s later the robot stood. Whether it
   touched anything is open: neither its own motion sensor nor the phone's shows a clear knock.
-- **Something turned the robot in run 6.** Its heading ran 23° ahead of its wheels within half a
+- Something turned the robot in run 6. Its heading ran 23° ahead of its wheels within half a
   second, the phone saw the same, and the rear infrared sensor was at its maximum just before. The
   robot did *not* report a bump. The program noticed by comparing heading and wheels, and stopped.
-- **Obstacles were neither marked nor avoided**, although there were some on the floor. [Seeing
+- Obstacles were neither marked nor avoided, although there were some on the floor. [Seeing
   obstacles](obstacles.md) explains what follows from that.
 
 ## What these runs do not show
 
 - That the map is right. Nothing was checked against the real floor.
-- That the method avoids obstacles. It does not.
+- That the method avoids obstacles. It doesn't.
 - SLAM. Nothing corrected the odometry, and there was no loop closure.
 - That it works on another robot.
 
@@ -140,17 +140,17 @@ python3 tools/analyze_exploration.py data/frontier-run2
 
 With `--svg map.svg` it also draws the map above. How it works:
 
-- **Gain.** Every 0.5 s take the position *p* and the goal *g*. For two readings in a row with the
+- Gain: every 0.5 s take the position *p* and the goal *g*. For two readings in a row with the
   same goal: (|p₁ − g| − |p₂ − g|) ÷ |p₂ − p₁|. Leave out steps under 3 cm. Take the median.
   Positions between two packets are interpolated. One step is right at the limit, so another way
   of reading positions gives 12 or 13 windows instead of 14; the gain stays 0.999.
-- **Covered cells.** Count the cells of 5 cm in a square of 5 × 5 around the robot's centre, at
+- Covered cells: count the cells of 5 cm in a square of 5 × 5 around the robot's centre, at
   every position. That is about the size of the robot.
-- **Angle between phone and robot.** Write positions as complex numbers: *p* from the robot, *q*
+- Angle between phone and robot: write positions as complex numbers: *p* from the robot, *q*
   from the phone at the same moment. Subtract the mean from each. The angle is that of the sum of
   conj(p) · q. No scale is fitted.
-- **Distance between the paths.** Turn and move the phone's path by the angle and offset found in
+- Distance between the paths: turn and move the phone's path by the angle and offset found in
   the *other* part of the run. Compare 20 times a second. The robot's packets arrive about 0.05 s
   after the phone's pictures, which is allowed for.
-- **Wheels alone.** With left and right movement *l* and *r* since the last packet and track width
+- Wheels alone: with left and right movement *l* and *r* since the last packet and track width
   *w*: turn by (r − l) ÷ w and move by (l + r) ÷ 2 in the middle direction.

@@ -80,7 +80,7 @@ Gyro packet (`0006`):
 
 ## Checked on a robot
 
-One Dash, 2026-12-25, seventeen moves of 1.2 or 2 s. This is not a calibration: all
+One Dash, 2026-12-25, seventeen moves of 1.2 or 2 s. This isn't a calibration: all
 figures come from the robot's own sensors unless a camera is named. A camera confirmed the
 directions.
 
@@ -96,16 +96,16 @@ directions.
 | Delay from stop to standstill | Up to 0.32 s. Until then it goes on for 3 to 5° when turning at 0.5 to 1.0 rad/s, and 8 to 36 mm when driving at 0.1 to 0.4 m/s |
 | Infrared, front | Raw 243 or more when touching, 178 and 212 at 5 cm, 13 at 20 cm, under 10 at 30 cm. One obstacle of unknown colour, one run, distances by odometry and not by tape |
 | Encoder tick | 0.197 mm by the robot's own position, the same at every speed. So it probably computes its position from the ticks, and this confirms nothing about real distance |
-| Encoder tick, by camera | 0.192 mm, give or take 0.005: 327 mm for 1698 ticks, one run, by a checkerboard on the floor and the height of the wheel hub. **A single measurement, and the driver's default.** The manufacturer's constants give 0.2055 mm. A caliper on the wheel should settle it: at 1200 ticks per turn, 0.192 mm means a wheel of 73.3 mm, 0.197 mm one of 75.2 mm, and 0.2055 mm one of 78.5 mm |
+| Encoder tick, by camera | 0.192 mm, give or take 0.005: 327 mm for 1698 ticks, one run, by a checkerboard on the floor and the height of the wheel hub. A single measurement, and the driver's default. The manufacturer's constants give 0.2055 mm. A caliper on the wheel should settle it: at 1200 ticks per turn, 0.192 mm means a wheel of 73.3 mm, 0.197 mm one of 75.2 mm, and 0.2055 mm one of 78.5 mm |
 | Track width | 94 mm if a tick is 0.192 mm (the default), 96 mm if it is 0.197 mm |
 | Accelerometer at rest | z = 10.27 m/s², 5% more than gravity. Not corrected |
-| Flags `10` and `20` | Both set at rest, both clear from 0.1 s after a drive command until 0.4 to 0.8 s after the stop. At rest `10` also drops out now and then (13% of packets in one run). So `20` alone does not mean "on its side", as [M] and [B] have it |
+| Flags `10` and `20` | Both set at rest, both clear from 0.1 s after a drive command until 0.4 to 0.8 s after the stop. At rest `10` also drops out now and then (13% of packets in one run). So `20` alone doesn't mean "on its side", as [M] and [B] have it |
 | Flag `04` | Set in all 76 packets while held, clear in all others |
 
-**New connections drop.** Of ten connections that lasted over 2 s, five dropped. The last
+New connections drop. Of ten connections that lasted over 2 s, five dropped. The last
 sensor packet came 2.0 to 2.6 s after connecting every time. The five that got past that
-point ran for another 3 to 29 s, until the program ended. Driving is not the cause: one of
-the five had received nothing but stops. The first command is not a good explanation
+point ran for another 3 to 29 s, until the program ended. Driving isn't the cause: one of
+the five had received nothing but stops. The first command isn't a good explanation
 either: in four cases commands had begun 0.4 to 0.8 s before, in the fifth right after
 connecting. In the four with a drive command the robot never reacted to it, although
 sensor data kept coming for up to 0.8 s, so a stop would probably not have arrived either.
@@ -113,13 +113,13 @@ The `connection` step of `tools/dash_probe.py` looks for the cause. Until it is 
 driver sends only stops for the first 3 s (`settle_time`). It reports the slowest write in
 `/diagnostics`.
 
-**The ROS driver** ran on the robot the same day. docs/results-driver.md in the repository
+The ROS driver ran on the robot the same day. docs/results-driver.md in the repository
 has the results.
 
-**Without commands it probably drives on.** A script drove at 100 counts for 3 s and was
+Without commands it probably drives on. A script drove at 100 counts for 3 s and was
 then killed without a stop. The video shows the robot leaving the picture about 3.1 s after
 it began to move, so hardly anything after the last command is on it. It had to be fetched.
-There is no log. The Bluetooth connection was probably still open, because BlueZ keeps it
+There's no log. The Bluetooth connection was probably still open, because BlueZ keeps it
 when a program dies. So this was a test of silence, not of a lost connection.
 
 ## Open questions

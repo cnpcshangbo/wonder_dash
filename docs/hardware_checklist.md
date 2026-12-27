@@ -29,7 +29,7 @@ connection drives again as soon as it is back.
 | # | Command | Robot | What it decides | Status |
 |---|---|---|---|---|
 | A1 | `python3 tools/dash_probe.py listen --go` | Standing still | Sensor rate, lost packets | Done 2026-12-25 |
-| A1b | `python3 tools/dash_probe.py connection --go` | Standing still; it does not move | Why new connections drop | To do, before anything that moves |
+| A1b | `python3 tools/dash_probe.py connection --go` | Standing still; it doesn't move | Why new connections drop | To do, before anything that moves |
 | A2 | `python3 tools/dash_probe.py directions --go` | On the floor, 0.5 m clear, camera running | Which way each command moves it | Done 2026-12-25, except `lin_ang drive` |
 | A3 | `python3 tools/dash_probe.py scales --go` | On the floor, 1 m clear, tape measure | Tick size, heading, slow speeds | Speeds done 2026-12-25 by the robot's own sensors; tick size once by camera; tape or calipers to do |
 | A4 | `python3 tools/dash_probe.py drop --go` | On the floor, 0.5 m clear, camera running | Whether it stops when Bluetooth drops | To do. On 2026-12-25 a program was killed instead, with no log |
@@ -45,10 +45,10 @@ For every move the script reports `moved`, `start_delay_s`, `stop_delay_s`,
 - `slowest_write_s` or `longest_gap_s` is over 0.5, or
 - the connection drops, except in A1b.
 
-**A1 passes when** both packet types arrive, few are lost, `picked_up` is false, and
+A1 passes when both packet types arrive, few are lost, `picked_up` is false, and
 `accel` is about (0, 0, 9.8). `status_bytes` may show both `0x30` and `0x20`.
 
-**A1b** connects 24 times, takes about four minutes and sends nothing but stops. Nobody has
+A1b connects 24 times, takes about four minutes and sends nothing but stops. Nobody has
 to watch, but the robot must be on. On 2026-12-25 five of ten connections dropped, all 2.0
 to 2.6 seconds after they began, one of them with nothing but stops.
 
@@ -63,7 +63,7 @@ on. Times count from when the sensors are on, as in the figures for 2026-12-25, 
 | only `stops from 1.7 s` | A command early in a connection matters. Let the driver wait |
 | none | It was the radio or the robot that day. Repeat it on another day before trusting it |
 
-**A2.** Compare the signs in the summary with the video:
+For A2, compare the signs in the summary with the video:
 
 | If | Then set |
 |---|---|
@@ -72,7 +72,7 @@ on. Times count from when the sensors are on, as in the figures for 2026-12-25, 
 | Driving forward gives negative `left_ticks` or `right_ticks` | That side's tick sign to `-1` |
 | `packed` does nothing but `lin_ang` works | `drive_encoding: lin_ang` |
 
-**A3 needs a person with a tape measure** for the first five of its eight questions.
+A3 needs a person with a tape measure for the first five of its eight questions.
 
 1. Fix the tape to the floor along the robot's path. Always read it at the front edge.
 2. The robot drives forward and back twice, 3 seconds and about 0.5 m each. After each
@@ -102,14 +102,14 @@ With the tape:
   `packed_angular_lsb` = `theta_per_s` / counts.
 - `track_width` = (`right_ticks` − `left_ticks`) × metres per tick / `theta`, from the
   long turn.
-- If the robot does not move at 20 counts, or 40 when turning, raise `min_speed` in
+- If the robot doesn't move at 20 counts, or 40 when turning, raise `min_speed` in
   `core.py`.
 
 **A4 matters for safety.** The robot turns on the spot. After 3 seconds the script cuts the
-connection itself with `bluetoothctl disconnect`, and does not reconnect while you watch.
+connection itself with `bluetoothctl disconnect`, and doesn't reconnect while you watch.
 Press Enter the moment the robot stops. After 20 seconds, or after Enter, it reconnects,
 sends a stop, waits 1 second and then checks for 2 seconds that the encoders stand still.
-If the robot is not turning, nothing is cut.
+If the robot isn't turning, nothing is cut.
 
 - `last_command_was_drive` must be true. Otherwise a stop went out before the drop and the
   run says nothing.
@@ -123,7 +123,7 @@ If the robot is not turning, nothing is cut.
   with the time. If it stops, write down how fast; the warning about crashes stays either way.
 - This is an orderly disconnect. Walking out of range may behave differently.
 
-**A5.** The script first checks that the robot reports being held; otherwise it drives
+In A5 the script first checks that the robot reports being held; otherwise it drives
 nothing. If `moved` is false although `slowest_write_s` is small, the robot itself refuses
 to drive while held. The driver refuses anyway (`stop_when_lifted`).
 
@@ -146,8 +146,8 @@ The status is of 2026-12-25, with an older version of the driver. For the number
 | B5 | `turn` 1.5708 and -1.5708, five times each | Mean error under 5° | Repeat: the driver reported the angle too early |
 | B6 | Four sides of a 0.5 m square, back to the start | Write down position and heading error by tape measure, and what `odom` claimed | Repeat: real error not measured |
 | B7 | `e_stop` while driving | Stops; ignores `cmd_vel` until released | Passed |
-| B8 | Lift it while publishing `cmd_vel` without a break, put it down. Keep fingers off the wheels | Wheels stop within 1 s and stay still until `cmd_vel` pauses; `picked_up` in `/diagnostics` | Repeat: by eye the wheels ran for about 5 s. The bag shows whether the robot reported it late or did not obey the stop |
-| B9 | With `stop_when_lifted: false`, hold it up, publish a slow `cmd_vel` without a break, turn Bluetooth off and on | Reconnects, stays still until `cmd_vel` pauses for 0.5 s, `odom` does not jump | Passed standing still, cut with `bluetoothctl disconnect`. With wheels turning: to do |
+| B8 | Lift it while publishing `cmd_vel` without a break, put it down. Keep fingers off the wheels | Wheels stop within 1 s and stay still until `cmd_vel` pauses; `picked_up` in `/diagnostics` | Repeat: by eye the wheels ran for about 5 s. The bag shows whether the robot reported it late or didn't obey the stop |
+| B9 | With `stop_when_lifted: false`, hold it up, publish a slow `cmd_vel` without a break, turn Bluetooth off and on | Reconnects, stays still until `cmd_vel` pauses for 0.5 s, `odom` doesn't jump | Passed standing still, cut with `bluetoothctl disconnect`. With wheels turning: to do |
 | B10 | Ctrl-C while driving slowly, camera running | Stops | Repeat: nobody saw for certain when it stopped |
 | B11 | White and dark objects at 5, 10, 20, 30 cm from each sensor, by tape measure | Write down reflectance and range | Repeat, see below. Rear: to do |
 | B12 | Button, light and sound, one of each | They work | Light and sound passed. Button: to do |
@@ -164,14 +164,14 @@ of part A, from 0.5 to 1.0 rad/s. The simulated robot shows the same: reported 1
 short, really up to 3° too far. The driver now reports the angle once the robot stands
 still. Record `/dash/odom` in every run.
 
-1. **Is the robot's own heading right?** Mark which way it faces. Send `turn` 31.416 (five
+1. Is the robot's own heading right? Mark which way it faces. Send `turn` 31.416 (five
    rounds) at 0.5 rad/s, then -31.416. Compare the marks with `angle_turned`. If they
    differ by more than 1% (18°), the heading itself needs a scale.
-2. **Does it stop in the right place?** Turn 30°, 90° and 180°, three times each way, and
+2. Does it stop in the right place? Turn 30°, 90° and 180°, three times each way, and
    compare `angle_turned` with the goal. The same error at every angle: change
    `coast_time` by error ÷ 0.5 rad/s, up if it goes too far. An error that grows with the
    angle: go back to 1.
-3. **Repeat B6** and measure the real gap to the start with the tape. The reported turns
+3. Repeat B6 and measure the real gap to the start with the tape. The reported turns
    explain only 0.04 m of the 0.176 m, so look at the heading in `odom` after each turn and
    along each side.
 
@@ -188,8 +188,8 @@ worked out from the published distances:
 | 20 cm | 0.254, 0.254 m | 13, 13 |
 | 30 cm | nothing | under 10 |
 
-So the sensors still tell distances apart at 5 cm; it is the borrowed formula that does
-not. Raw value ≈ 4500 to 5300 ÷ (distance in cm)² fits both points, but two points on one
+So the sensors still tell distances apart at 5 cm; it is the borrowed formula that doesn't
+. Raw value ≈ 4500 to 5300 ÷ (distance in cm)² fits both points, but two points on one
 surface are not enough to change the driver. To get a curve:
 
 1. Stand a sheet of white paper upright against something heavy. Put the robot's front

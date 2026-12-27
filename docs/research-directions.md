@@ -3,7 +3,7 @@
 Questions this platform might help to answer. **None of them is answered here.** For each: what
 exists, what is missing, and a first test that could also fail.
 
-> **How to read this.** We have not searched the literature systematically. The works named here
+> A note on reading this: we haven't searched the literature systematically. The works named here
 > are starting points, not proof that a question is open. Do that search first, before calling
 > anything new.
 
@@ -11,12 +11,12 @@ exists, what is missing, and a first test that could also fail.
 
 | | |
 |---|---|
-| **Done** | Driver for one robot. Six recorded [exploration runs](results-exploration.md), four of them over the full 90 s, with the phone's position recorded beside them. The [data of one](../data/frontier-run2/README.md) is published |
-| **Only simulated** | An exploration rule that counts the time to turn. [Obstacles with printed tags](obstacles.md), seen by the phone |
-| **Planned** | AprilTag loop closure, sensor fusion |
-| **Not started** | Learned exploration, any study with students, a second robot |
+| Done | Driver for one robot. Six recorded [exploration runs](results-exploration.md), four of them over the full 90 s, with the phone's position recorded beside them. The [data of one](../data/frontier-run2/README.md) is published |
+| Only simulated | An exploration rule that counts the time to turn. [Obstacles with printed tags](obstacles.md), seen by the phone |
+| Planned | AprilTag loop closure, sensor fusion |
+| Not started | Learned exploration, any study with students, a second robot |
 
-One robot and a handful of runs cannot support a paper. Every direction below needs repeated runs
+One robot and a handful of runs can't support a paper. Every direction below needs repeated runs
 with ground truth.
 
 ## What makes the platform interesting, and what limits it
@@ -36,106 +36,106 @@ that difference matters for learning or research is itself an open question.
 
 ## 1. Exploration when turning is expensive
 
-**Question.** How much does an exploration rule gain when it counts the time to turn, on a robot
+How much does an exploration rule gain when it counts the time to turn, on a robot
 that turns slowly?
 
-- **Have:** one real run with the nearest-frontier rule: 75% of the time went into turning. In
+- Have: one real run with the nearest-frontier rule: 75% of the time went into turning. In
   simulation, counting the turn covered 389 cells instead of 216 (medians of 80 runs each). Both
   rules are in [exploration/](../exploration/README.md).
-- **Missing:** the same on the real robot, several floors, obstacles.
-- **First test:** both rules, at least five runs each in mixed order, prediction written before.
-- **Could fail because** real floors end the paths that look good on an empty one.
-- **Careful:** costs that include turning are an obvious idea and probably well studied. The
+- Missing: the same on the real robot, several floors, obstacles.
+- First test: both rules, at least five runs each in mixed order, prediction written before.
+- Risk: real floors end the paths that look good on an empty one.
+- Careful: costs that include turning are an obvious idea and probably well studied. The
   contribution would be a careful measurement, not the rule.
 
-**Status: next real run.** Start: Yamauchi, 1997.
+Status: next real run. Start: Yamauchi, 1997.
 
 ## 2. When should a robot go back?
 
-**Question.** Driving to a known marker repairs the position but costs time for exploring. When is
+Driving to a known marker repairs the position but costs time for exploring. When is
 it worth it?
 
-- **Have:** a [design](apriltag-loop-closure.md), and one observation: exploring for new floor
+- Have: a [design](apriltag-loop-closure.md), and one observation: exploring for new floor
   only, the robot never came back to an earlier place in 90 s.
-- **Missing:** tags, detection, correction, ground truth. That is most of it.
-- **First test:** on the same floor and for the same time, "never go back" against "go back after
+- Missing: tags, detection, correction, ground truth. That is most of it.
+- First test: on the same floor and for the same time, "never go back" against "go back after
   a fixed distance". Measure the true error at tape crosses *and* the covered area.
-- **Could fail because** the robot's own heading may be so good over short paths that there is
+- Risk: the robot's own heading may be so good over short paths that there is
   nothing to repair.
 
-**Status: planned.** This is the heart of active SLAM. Start: Placed et al., 2023 (survey);
+Status: planned. This is the heart of active SLAM. Start: Placed et al., 2023 (survey);
 Carrillo et al., 2012, on measuring uncertainty; Cadena et al., 2016, on SLAM in general.
 
 ## 3. Noticing when the phone is wrong
 
-**Question.** Phone tracking can fail without a warning. Can cheap wheels notice it in time?
+Phone tracking can fail without a warning. Can cheap wheels notice it in time?
 
-- **Have:** seven runs. In one the phone missed about 0.4 m of motion, probably because its camera
+- Have: seven runs. In one the phone missed about 0.4 m of motion, probably because its camera
   was covered. In the six exploration runs phone and wheels stayed within a few centimetres of
-  each other, apart from a shift of about 5 cm in the first turn of one run that we cannot
-  explain. A simple alarm exists: 12 cm of disagreement for 2 s. It never went off in them, and it
-  has not met a real failure.
-- **Missing:** many more failures, caused on purpose and labelled: covered camera, bare walls,
+  each other, apart from a shift of about 5 cm in the first turn of one run that we can't
+ explain. A simple alarm exists: 12 cm of disagreement for 2 s. It never went off in them, and it
+  hasn't met a real failure.
+- Missing: many more failures, caused on purpose and labelled: covered camera, bare walls,
   darkness, fast turns, a slipping phone.
-- **First test:** provoke each failure ten times, and do as many normal runs. Set the alarm limit
+- First test: provoke each failure ten times, and do as many normal runs. Set the alarm limit
   on half of them, and count missed and false alarms on the other half.
-- **Could fail because** slipping wheels look the same as a failing phone.
+- Risk: slipping wheels look the same as a failing phone.
 
-**Status: idea, with seven recordings.**
+Status: idea, with seven recordings.
 
 ## 4. Lining up a phone that sits differently every time
 
-**Question.** A phone held by rubber bands sits a little differently each time, and its axes point
+A phone held by rubber bands sits a little differently each time, and its axes point
 elsewhere in each run. How well can a robot find both by itself, from its first metre of driving?
 
-- **Have:** six runs and a [program](../exploration/phone_map.py) that finds both while driving.
+- Have: six runs and a [program](../exploration/phone_map.py) that finds both while driving.
   With what it knew after 30 s, phone and wheels stayed 1 to 5 cm apart in the rest of each run
   (median), at most 11 cm. In our first run the angle was 184.6° after 10 to 45 s and 180.1° after
   45 to 90 s.
-- **Missing:** the true angle, repeated mountings.
-- **First test:** ten mountings, each measured with a ruler and a square as well.
-- **Could fail because** the phone slips during the run. Then there is no single right answer.
+- Missing: the true angle, repeated mountings.
+- First test: ten mountings, each measured with a ruler and a square as well.
+- Risk: the phone slips during the run. Then there's no single right answer.
 
-**Status: started.** Useful for everything else here, whether or not it is new.
+Status: started. Useful for everything else here, whether or not it is new.
 
 ## 5. Learned exploration against simple rules
 
-**Question.** Does a learned rule explore better than a good simple rule, *on the real robot*?
+Does a learned rule explore better than a good simple rule, *on the real robot*?
 
-- **Have:** two simple rules to compare against, and a fast simulated robot, also among boxes.
-- **Missing:** a simulator with slip and as slow as the real robot; training; everything after it.
-- **First test:** in simulation, against the *better* simple rule, on floors never used in
+- Have: two simple rules to compare against, and a fast simulated robot, also among boxes.
+- Missing: a simulator with slip and as slow as the real robot; training; everything after it.
+- First test: in simulation, against the *better* simple rule, on floors never used in
   training. Then, unchanged, on the real robot.
-- **Could fail because** the simple rule is already close to the best on a small floor. That would
+- Risk: the simple rule is already close to the best on a small floor. That would
   be worth reporting too.
 
-**Status: idea.** Start: Chaplot et al., 2020.
+Status: idea. Start: Chaplot et al., 2020.
 
 ## 6. Robotics lessons without building
 
-**Question.** When assembly is taken away, do students learn more about algorithms and
+When assembly is taken away, do students learn more about algorithms and
 experiments, or do they lose something that building teaches?
 
-- **Have:** a [course outline](course.md) that nobody has been taught with.
-- **Missing:** a school or university as partner, tested teaching material, and a way to measure
+- Have: a [course outline](course.md) that nobody has been taught with.
+- Missing: a school or university as partner, tested teaching material, and a way to measure
   learning.
-- **First test:** a small trial with a few students to find what breaks. Only then a comparison,
+- First test: a small trial with a few students to find what breaks. Only then a comparison,
   with the same test before and after in both groups.
-- **Could fail because** the robot's own problems, such as dropped connections, take the time that
+- Risk: the robot's own problems, such as dropped connections, take the time that
   assembly used to take.
 
-**Before any data about people:** approval by the responsible ethics board; for minors, consent of
+Before any data about people: approval by the responsible ethics board; for minors, consent of
 the parents and of the students themselves; no names, faces or voices in the data.
 
-**Status: idea. No claims about learning can be made today.** That includes "low-cost": the price
-of robot, phone and computer together has not been compared with other platforms.
+Status: idea. No claims about learning can be made today. That includes "low-cost": the price
+of robot, phone and computer together hasn't been compared with other platforms.
 
 ## 7. When does a run count?
 
-**Question.** Student and hobby robots produce plenty of data of unknown quality. Which simple
+Student and hobby robots produce plenty of data of unknown quality. Which simple
 rules decide whether a run can be used, and do different people reach the same decision?
 
-Our rules so far. A run is accepted **for a question**, not in general:
+Our rules so far. A run is accepted for a question, not in general:
 
 | Rule | Exploration run of 2026-12-26 |
 |---|---|
@@ -144,17 +144,17 @@ Our rules so far. A run is accepted **for a question**, not in general:
 | All raw data recorded, with times | Yes |
 | Reason for the end is known | Yes, time limit |
 | Differences from the plan are listed | Yes |
-| Truth measured independently | **No.** No tape readings |
-| **Accepted for** | "Does it steer towards its goals?" Yes. "How accurate is its position?" **No** |
+| Truth measured independently | No. No tape readings |
+| Accepted for | "Does it steer towards its goals?" Yes. "How accurate is its position?" No |
 
-An earlier exploration run, which was not recorded, fails almost every row. It cannot even show
+An earlier exploration run, which wasn't recorded, fails almost every row. It can't even show
 what went wrong in it.
 
-- **Missing:** more runs, more people, a check of whether the rules catch bad data.
-- **First test:** give twenty recordings, some with planted faults, to several people, and count
+- Missing: more runs, more people, a check of whether the rules catch bad data.
+- First test: give twenty recordings, some with planted faults, to several people, and count
   how often they agree and what they miss.
 
-**Status: rules in use for our own runs, not evaluated.**
+Status: rules in use for our own runs, not evaluated.
 
 ## Before calling something a result
 

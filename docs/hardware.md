@@ -24,11 +24,11 @@ Tried with one phone, as in the picture of 2026-12-25:
 1. Lay the phone sideways against the back of the robot, above the tail. The screen faces
    backward and the rear camera forward.
 2. Hold it with rubber bands. It must not move when you shake the robot gently.
-3. **Look at the camera picture.** The robot's head must not fill it. In our first test,
+3. Look at the camera picture. The robot's head must not fill it. In our first test,
    mounted as in the picture, ARKit missed about 0.4 m of motion. A covered camera is the likely
    cause, but not proven.
-4. Drive 0.3 m and turn half round. Check that nothing slipped and that the robot does not
-   tip.
+4. Drive 0.3 m and turn half round. Check that nothing slipped and that the robot doesn't
+  tip.
 
 Good to know:
 
@@ -50,7 +50,7 @@ others. It sends the phone's pose, motion sensors and video over Wi-Fi. We recei
 - Phone and computer must be on the same network. The phone's address can change; find it
   with `imuninn list`.
 - `imuninn record -o run.mcap` records everything the phone sends. Do this in every run.
-- It has its own ROS 2 package. We have not tried it with this driver yet.
+- It has its own ROS 2 package. We haven't tried it with this driver yet.
 - **Use a private network.** We saw no password: anyone on the same network may be able to
   watch the camera. Close the app when you are done.
 
@@ -60,7 +60,7 @@ be measured.
 
 ## A sturdier holder
 
-Rubber bands are enough to try things out, but the camera position is not repeatable. The
+Rubber bands are enough to try things out, but the camera position isn't repeatable. The
 building brick connectors, an accessory for Dash, take LEGO® Technic parts. Both kinds of hole
 were tried with real parts and fit: the cross-shaped ones and the round ones. So a holder needs
 no change to the robot: Technic beams on the connectors, and a printed phone clip pinned to the

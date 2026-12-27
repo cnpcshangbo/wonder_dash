@@ -1,13 +1,13 @@
 # Exploration program
 
 Dash picks its own way over a small floor, keeps a map of where it has been, and records
-everything. A plain Python program, **not a ROS 2 node**. It uses the driver files of this
+everything. A plain Python program, not a ROS 2 node. It uses the driver files of this
 repository without ROS.
 
 > [!WARNING]
 > **This version has not driven a real robot.** The runs of 2026-12-26 used earlier versions with
 > an older copy of the driver. Tests show that this one makes the same decisions from the same
-> sensor data and sends the same commands. They do not show how a real robot reacts to it.
+> sensor data and sends the same commands. They don't show how a real robot reacts to it.
 
 ## Try it without a robot
 
@@ -32,9 +32,9 @@ python3 exploration/simulate.py --boxes 3 --floor 2.0
 ## With a robot
 
 1. Read [Safety](../docs/safety.md), also the part about programs that choose their own way.
-2. Clear a square of at least 1.8 × 1.8 m and measure it. **Close it off on all sides with
-   something solid.** The program also stops the robot 25 cm before the edge of that square, but
-   do not rely on that: it goes by the robot's own estimate of where it is, knows nothing about
+2. Clear a square of at least 1.8 × 1.8 m and measure it. Close it off on all sides with
+   something solid. The program also stops the robot 25 cm before the edge of that square, but
+   don't rely on that: it goes by the robot's own estimate of where it is, knows nothing about
    narrower parts, and does nothing while Bluetooth is down.
 3. `pip install bleak`. Close the official app and the ROS 2 driver: Dash accepts one connection.
 4. Put the robot in the middle. An adult stays within reach the whole time:
@@ -57,7 +57,7 @@ If the page says PICK UP THE ROBOT, do it at once. Hold it by the body, not by t
 | `--goals` | `nearest` | How to choose the next goal, see below |
 | `--phone` | no phone | Network address of a phone that runs iMuninn. Its position is recorded and drawn, and not used for steering without `--avoid` |
 | `--tags` | none | File that describes printed AprilTags. The phone's pictures are searched for them, and they are drawn as obstacles. Needs `--phone` |
-| `--avoid` | off | Also drive around obstacles with a tag. Needs `--tags`. **Simulation only** |
+| `--avoid` | off | Also drive around obstacles with a tag. Needs `--tags`. Simulation only |
 | `--address` | first robot found | Bluetooth address, if there are several robots |
 | `--out` | `./runs` | Where to record |
 | `--seconds` | 90 | Time limit, at most 300 |
@@ -74,7 +74,7 @@ The phone needs the Python package of [iMuninn](https://github.com/Bardreamaster
 | Rule | Takes the frontier cell that is | Tried on |
 |---|---|---|
 | `nearest` | Nearest | Six real runs, with earlier versions: [Results](../docs/results-exploration.md) |
-| `soonest` | Reached soonest, turning included | **Simulation only** |
+| `soonest` | Reached soonest, turning included | Simulation only |
 
 The robot turns slowly, so the nearest goal, when it lies behind, can take longer than a farther
 one ahead. [Experiment 3](../docs/experiments.md#3-frontier-exploration) compares them.
@@ -83,21 +83,21 @@ one ahead. [Experiment 3](../docs/experiments.md#3-frontier-exploration) compare
 
 | Sensor | What the program does with it |
 |---|---|
-| Phone camera, `--tags` and `--avoid` | Puts obstacles **with a printed tag** on the map and drives around them |
+| Phone camera, `--tags` and `--avoid` | Puts obstacles with a printed tag on the map and drives around them |
 | Bump or stall reported by the robot | Ends the run. Always on |
 | Infrared | Marks a cell from 60 and turns away from 100. Always on, and only a helper: it sees no farther than about 10 cm, and in six real runs it never went off |
 
-**An obstacle without a tag is not seen.** [Seeing obstacles](../docs/obstacles.md) explains how
+An obstacle without a tag isn't seen. [Seeing obstacles](../docs/obstacles.md) explains how
 it works, how to print the tags, what has been tested and in which order to try it.
 
 ## What ends a run
 
 The time limit, the Stop button, Ctrl-C, or one of these: the robot is lifted, reports a bump,
-turns without its wheels, does not move although it should, jumps in position, leaves the allowed
+turns without its wheels, doesn't move although it should, jumps in position, leaves the allowed
 area, or sends nothing for half a second; Bluetooth drops; the recording fails. With `--avoid`
 also: for one second no picture was searched or no position came from the phone, or the phone
 contradicts the wheels. The program then sends stop until the wheels stand still, for up to a
-minute. **Without Bluetooth, nothing it sends arrives.**
+minute. Without Bluetooth, nothing it sends arrives.
 
 ## The recording
 
@@ -135,13 +135,13 @@ real run.
 
 ## Good to know
 
-- **The speeds are not what they say.** The program asks for 0.12 m/s and 0.7 rad/s; the robot
+- The speeds are not what they say. The program asks for 0.12 m/s and 0.7 rad/s; the robot
   drove 0.10 and turned 0.4. The earlier driver had a wrong scale for turning. It is kept on
   purpose, so that the robot gets the same commands. With the driver's present scale it would turn
   about twice as fast, which nobody has tried.
-- **"Covered" is where the robot has been.** With `--tags` the page also shows where the camera
-  has looked. That does not mean free: only something with a tag would have been noticed.
-- **Nothing corrects the position.** It is odometry. There is no loop closure and no SLAM;
+- "Covered" is where the robot has been. With `--tags` the page also shows where the camera
+  has looked. That doesn't mean free: only something with a tag would have been noticed.
+- Nothing corrects the position. It is odometry. There's no loop closure and no SLAM;
   `revisits` counts only what odometry believes.
 
 ## Tests

@@ -28,7 +28,7 @@ of talking in ROS 2: *topics* for streams (`/dash/odom`), *services* for quick q
 never teach: a command can arrive late, get lost, or keep a machine moving after the program has
 died.
 
-**Afterwards they can** write a program that drives a real robot, and explain what happens when it
+Afterwards they can write a program that drives a real robot, and explain what happens when it
 crashes.
 
 ## Odometry
@@ -40,11 +40,11 @@ In our recorded run, assuming 4 mm more or less between the wheels moved the cal
 2.2 m path by 13 cm. The robot had turned about five full circles in all on the way, left and
 right added up.
 
-**Afterwards they can** compute a path from encoder ticks, and find which constant causes which
+Afterwards they can compute a path from encoder ticks, and find which constant causes which
 error.
 
-**Common mistake:** "It says 0.496 m, so it drove 0.496 m." The robot stopped *because* its own
-number said so. That number cannot reveal its own error.
+A common mistake: "It says 0.496 m, so it drove 0.496 m." The robot stopped *because* its own
+number said so. That number can't reveal its own error.
 
 ## Measuring honestly
 
@@ -59,7 +59,7 @@ This is the thread through all experiments, and the part that carries over to an
 The last one has a clear example here. Lining up the phone's path with the robot's, the fitted
 data said 0.8 cm. Data not used for fitting said 2.0 and 4.2 cm.
 
-**Afterwards they can** tell "it works", "it worked once" and "it should work" apart, also when
+Afterwards they can tell "it works", "it worked once" and "it should work" apart, also when
 reading other people's results.
 
 ## Range sensing
@@ -67,7 +67,7 @@ reading other people's results.
 The robot shines infrared light and measures how much comes back. Twice as far away, about a
 quarter comes back. But a dark wall also returns less, so one number has two explanations.
 
-**Afterwards they can** make a calibration curve, and choose a stopping distance for the worst
+Afterwards they can make a calibration curve, and choose a stopping distance for the worst
 surface and not for the average.
 
 ## Active exploration
@@ -78,9 +78,9 @@ around.
 
 That opens a real discussion: what is the *cost* of a goal? What is it *worth*? New floor is worth
 something. Later, so is coming back to a known place, because that repairs the position. Trading
-one against the other is what makes exploration *active SLAM*, which this project has not reached.
+one against the other is what makes exploration *active SLAM*, which this project hasn't reached.
 
-**Afterwards they can** write an exploration rule, predict what it changes, and test it against
+Afterwards they can write an exploration rule, predict what it changes, and test it against
 another.
 
 ## Two sensors, two sets of axes
@@ -92,7 +92,7 @@ This is the first real use many will have for a rotation matrix, or for complex 
 Then the harder question: once they agree, are they right? In one of our runs the phone missed
 about 0.4 m of motion and gave no warning.
 
-**Afterwards they can** align two paths, and explain why agreement is not accuracy.
+Afterwards they can align two paths, and explain why agreement isn't accuracy.
 
 ## AprilTags
 
@@ -116,8 +116,8 @@ calibration. A good first exercise combines wheels and gyroscope for the directi
 place, is what removes the error collected on the way.
 
 What exists here now is a picture of where the robot believes it has been. If its position is
-wrong, so is the picture, and nothing corrects it. **Seeing exactly what is missing is a good way
-to understand what SLAM is for.**
+wrong, so is the picture, and nothing corrects it. Seeing exactly what is missing is a good way
+to understand what SLAM is for.
 
 ## Reinforcement learning
 
@@ -135,7 +135,7 @@ The last row matters most. In simulation, simply counting the time to turn cover
 instead of 216 (medians of 80 runs each). A learned rule that beats only the weaker one has shown
 little. And one that wins in simulation has shown nothing about the real robot yet.
 
-**Needed first:** a simulator with obstacles, wheel slip and sensor noise. The present one has
+Needed first: a simulator with obstacles, wheel slip and sensor noise. The present one has
 none.
 
 ## The data
@@ -150,6 +150,6 @@ none.
 | Loop closure (planned) | Tag sightings, tape crosses | Least squares, outliers |
 
 One real recording is here: [the exploration run](../data/frontier-run2/README.md), 90 seconds of
-wheels, phone positions and goals. **Before sharing a recording, look at it:** video from the
+wheels, phone positions and goals. Before sharing a recording, look at it: video from the
 phone shows rooms and people, and logs can hold network and Bluetooth addresses. In a class,
 collect no names and no faces, and ask permission before filming.

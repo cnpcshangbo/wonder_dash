@@ -22,7 +22,7 @@ An [AprilTag](https://github.com/AprilRobotics/apriltag) is a black-and-white sq
 in it. From one picture, with known tag size and camera, software works out where the tag is
 relative to the camera.
 
-**Why start with tags** and not with recognising the room itself: a tag has a number, so there is
+Why start with tags and not with recognising the room itself: a tag has a number, so there is
 little doubt about *which* place it is. That leaves one problem to solve at a time.
 
 ## Will it help at all?
@@ -34,17 +34,17 @@ Honestly: on our small floor, perhaps not measurably.
 | Robot's own position | Unknown. The phone disagreed by 2 to 4 cm (median) | Perhaps not: a tag is only good to a centimetre or so itself |
 | Encoder ticks only | 7 to 19 cm from the robot's own position, depending on the track width | Yes, if it works at all |
 
-So the first test corrects the **ticks-only** path, where the error is large enough to see. If
-that fails, there is no point in trying the harder case. After that: longer paths and a larger
+So the first test corrects the ticks-only path, where the error is large enough to see. If
+that fails, there's no point in trying the harder case. After that: longer paths and a larger
 floor.
 
 ## Tags on the floor plan
 
-- **Family** 36h11: widely used and supported by the detector we want to use.
-- **Number**: four to six, all different, upright on walls or boxes around the floor, at the
+- Family 36h11: widely used and supported by the detector we want to use.
+- Number: four to six, all different, upright on walls or boxes around the floor, at the
   height of the phone's camera.
-- **Fixed firmly.** A tag that moves is worse than none.
-- **Size.** A tag of side *s* at distance *d* is about *f · s ÷ d* pixels wide, with *f* the
+- Fixed firmly. A tag that moves is worse than none.
+- Size: a tag of side *s* at distance *d* is about *f · s ÷ d* pixels wide, with *f* the
   camera's focal length in pixels. Examples for a picture with f = 1000; read yours from the
   recording:
 
@@ -56,13 +56,13 @@ floor.
 
 Start with 10 cm and find out in stage 1 how small is too small.
 
-**Blur.** In our run the robot turned at 0.4 rad/s. With an exposure of 1/60 s and f = 1000 the
-picture smears by 0.4 × 1000 ÷ 60 ≈ 7 pixels. One small square of a 10 cm tag at 2 m is only about
-6 pixels wide, so the pattern is lost. In drawn pictures a tag was found reliably as long as the
-smear was at most half a small square. For our robot and a 10 cm tag that means: up to 0.9 m while
-turning at 1/60 s. While standing, a tag of 40 pixels is found up to 2.5 m with f = 1000 and up to
-3.8 m with f = 1500. Our phone's focal length has not been read yet. Good light shortens the
-exposure and helps. [The rule](obstacles.md#what-the-map-shows).
+Then there's blur. In our run the robot turned at 0.4 rad/s. With an exposure of 1/60 s and f =
+1000 the picture smears by 0.4 × 1000 ÷ 60 ≈ 7 pixels. One small square of a 10 cm tag at 2 m is
+only about 6 pixels wide, so the pattern is lost. In drawn pictures a tag was found reliably as
+long as the smear was at most half a small square. For our robot and a 10 cm tag that means: up to
+0.9 m while turning at 1/60 s. While standing, a tag of 40 pixels is found up to 2.5 m with f =
+1000 and up to 3.8 m with f = 1500. Our phone's focal length hasn't been read yet. Good light
+shortens the exposure and helps. [The rule](obstacles.md#what-the-map-shows).
 
 ## From the phone's picture to the robot's position
 
@@ -73,17 +73,17 @@ Four places matter, each with its own axes:
 | `map` | Corrected world | Result of the loop closure |
 | `odom` | Where odometry thinks it started | The driver |
 | `base_link` | The robot | `odom` to `base_link`, from the driver |
-| `phone_camera` | The camera | Found again **in every run**, while driving |
+| `phone_camera` | The camera | Found again in every run, while driving |
 
 The correction moves `odom` inside `map`, and leaves the driver's own output alone. That is the
 usual arrangement in ROS ([REP 105](https://www.ros.org/reps/rep-0105.html)), so nothing that uses
 `odom` jumps.
 
-**Where the camera sits**, without a ruler, from the phone's own position:
+You can find where the camera sits without a ruler, from the phone's own position:
 
-- **Turning on the spot** moves the phone on a circle. Its radius is the distance from the robot's
+- Turning on the spot moves the phone on a circle. Its radius is the distance from the robot's
   turning point, and the direction to its centre gives the side.
-- **Driving straight** shows the angle between the direction of travel and the direction in which
+- Driving straight shows the angle between the direction of travel and the direction in which
   the camera points, its yaw.
 
 [`phone_map.py`](../exploration/phone_map.py) finds both while the robot explores, together with
@@ -105,31 +105,31 @@ Dash driver ──► /dash/odom ───────────────�
                                                                                           map → odom
 ```
 
-- **Detector.** [`tags.py`](../exploration/tags.py) finds tags with OpenCV, without ROS, in
+- Detector: [`tags.py`](../exploration/tags.py) finds tags with OpenCV, without ROS, in
   recordings and live. It is enough for stages 1 to 3. For ROS 2 there is
   [apriltag_ros](https://github.com/christianrauch/apriltag_ros). It wants an undistorted picture
   (`image_rect`) with `camera_info`, and publishes `detections` and transforms.
-- **Video:** [iMuninn](https://github.com/Bardreamaster/imuninn) sends compressed video, with the
-  camera's data for each picture. It has its own ROS 2 package, which we have not tried.
-- **Decoding can shift the time.** Many video decoders work on several pictures at once and hand
+- Video: [iMuninn](https://github.com/Bardreamaster/imuninn) sends compressed video, with the
+  camera's data for each picture. It has its own ROS 2 package, which we haven't tried.
+- Decoding can shift the time. Many video decoders work on several pictures at once and hand
   each one out late. On our computer it was 16 pictures, half a second at 30 a second, which is
-  more than 10° while turning. `tags.py` uses a decoder that does not wait, and carries each
+  more than 10° while turning. `tags.py` uses a decoder that doesn't wait, and carries each
   picture's own time through it.
-- **Time:** every picture carries the phone's clock, and so does the phone's pose. To say where
+- Time: every picture carries the phone's clock, and so does the phone's pose. To say where
   the *robot* was, the clock has to be matched to the robot's: 0.1 s of error while turning at 0.4
   rad/s is 2.3°.
 
-**Correction.** The path becomes a chain of positions (x, y, heading), a new one every 10 cm or
+For the correction, the path becomes a chain of positions (x, y, heading), a new one every 10 cm or
 15°. Neighbours are linked by odometry; each sighting links a position to a tag. Least squares
 finds the positions that fit all links best. This is a small *pose graph*
 ([tutorial](https://doi.org/10.1109/MITS.2010.939925)); a few hundred positions are few enough for
 students to write the solver themselves.
 
-- Use the tag's **direction and distance**, not its tilt. From one picture of a small, flat tag
+- Use the tag's direction and distance, not its tilt. From one picture of a small, flat tag
   the tilt can be ambiguous.
 - Give wrong sightings little power: a robust cost function, and the test below.
 
-**Accept a sighting only if** (*proposals*): no bits had to be corrected; the detector's decision
+Accept a sighting only if (*proposals*): no bits had to be corrected; the detector's decision
 margin is above a limit found in stage 1; the picture smears by less than half a small square; the
 tag is at least 40 pixels wide; at least three pictures in a row agree.
 
@@ -159,7 +159,7 @@ Each stage has to pass before the next begins.
 
 | Stage | What | Passes when (*proposal*) |
 |---|---|---|
-| 0. Simulate | Invented tag sightings with noise, added to a simulated path. Then also wrong ones | It recovers a known error, and one wrong sighting in twenty does not make it worse |
+| 0. Simulate | Invented tag sightings with noise, added to a simulated path. Then also wrong ones | It recovers a known error, and one wrong sighting in twenty doesn't make it worse |
 | 1. Stand still | Robot and phone in front of a tag at 0.3, 0.5, 1 and 2 m; tape | Distance within 2 cm up to 1 m. Gives the smallest usable size |
 | 2. Record only | Drive a loop past the tags. Nothing is corrected | Each tag seen at least twice, with at least 1 m of path between |
 | 3. Correct afterwards | Same recordings, on the computer | See the test below |
@@ -172,18 +172,19 @@ rule: return to the nearest known tag after a fixed distance without seeing one.
 
 ## The test that decides
 
-1. Put five tape crosses on the floor and measure them. **The program never gets these
-   measurements.**
+1. Put five tape crosses on the floor and measure them. The program never gets these
+   measurements.
 2. Drive over them in at least three runs, at least 5 m each. A fixed camera records when the
    robot is on a cross.
 3. Compare the error at the crosses with and without correction, for the ticks-only path first.
 4. Keep one tag out of the correction. After correcting, does it appear in the same place from
    both sightings?
 
-**Works** (*proposal*): the median error at the crosses is at least halved, in all three runs.
-**Does not work:** it is not smaller in two of three. **Otherwise:** no verdict, more runs.
+It works (*proposal*) if the median error at the crosses is at least halved, in all three runs. It
+doesn't work if the error isn't smaller in two of three. Anything else is no verdict, and means
+more runs.
 
-A tidier-looking map is not evidence.
+A tidier-looking map isn't evidence.
 
 ## What can go wrong
 
@@ -193,9 +194,9 @@ A tidier-looking map is not evidence.
 | Tag moved, or number used twice | Large corrections that contradict each other | Fix the tags, use each number once |
 | Tilt of the tag flips between two answers | Position jumps between pictures | Use direction and distance only |
 | Robot's head hides the tag | Few sightings on one side | Check the picture first |
-| Clocks do not match | Errors grow with turning speed | Match them with a quick turn |
+| Clocks don't match | Errors grow with turning speed | Match them with a quick turn |
 | Wrong tag size typed in | All distances wrong by the same factor | Stage 1 |
-| Correction looks good, real error does not shrink | Tape crosses | Believe the crosses |
+| Correction looks good, real error doesn't shrink | Tape crosses | Believe the crosses |
 
 ## What it would not be
 
