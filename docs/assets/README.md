@@ -7,14 +7,14 @@ documents link to them.** A file that still says `WONDER_DASH_PLACEHOLDER` hasn'
 |---|---|---|---|
 | `banner.png` | Robot with phone, next to its map | 1600 × 500, under 500 kB | Done. Photo of 2026-12-25, map of 2026-12-26 |
 | `phone-mount.jpg` | The phone in its rubber bands | 800 × 500 | Done, 2026-12-25 |
-| `demo-fixed-camera.gif` | Robot with phone, driving and turning on command | 480 × 270, 8 to 12 s, under 5 MB | Done, 2026-12-25. To be replaced by a video of an exploration run |
+| `demo-exploration.gif` | An exploration run: fixed camera on the left, map on the right | 800 × 450, 22 s, under 5 MB | Done, from the run of 2026-12-27 |
 | `demo-phone-onboard.gif` | The phone's view of a printed tag, close up | 480 × 360, 10 s, 2 MB | Done. To be replaced by the view during a run |
-| `demo-replay.gif` | The map growing, with both paths | 480 wide, 10 to 17 s, under 5 MB | Done, from the recording of the run at 19:28 on 2026-12-26 |
+| `demo-replay.gif` | The map growing, with both paths. In [the results](../results-exploration.md#the-run-in-the-replay), not in the README | 480 wide, 10 to 17 s, under 5 MB | Done, from the recording of the run at 19:28 on 2026-12-26 |
 | `map-run2.png` | Finished map of the run | 1280 × 1472 | Done, from the recording |
 | `architecture.svg` | Parts and connections, with planned ones marked | About 1200 wide | Done |
 
-Full-length videos stay out of git. Attach `demo-fixed-camera.mp4`, `demo-phone-onboard.mp4` and
-`demo-replay.mp4` to a release: H.264, 1280 × 720 or larger, no sound.
+Larger videos stay out of git. Attach `demo-exploration.mp4`, `demo-phone-onboard.mp4` and
+`demo-replay.mp4` to a release: H.264, 1280 × 720 or larger, no sound. There is no release yet.
 
 ## Before any file goes in
 
@@ -39,16 +39,19 @@ Full-length videos stay out of git. Attach `demo-fixed-camera.mp4`, `demo-phone-
   outer 5%.
 - Text: only `wonder_dash`. No "SLAM", since the project doesn't do that yet.
 
-## Fixed camera
+## Exploration run
 
-The present file shows a drive on command, not an exploration. For the video that replaces it:
-
-- Source: the camera on a stand that filmed the exploration run of 2026-12-26.
-- Part: one turn towards a new goal and the drive there, in one piece. The whole explored area
-  is visible, and the camera doesn't move.
-- Written in the picture: `Real run, 2026-12-26` and the speed, such as `2x`.
-- Full video: the complete run, from before the start until after the stop.
-- Text description: "The robot exploring the floor, filmed by a fixed camera".
+- Left: the picture of a camera on a stand that doesn't move. Right: the map, drawn from the
+  recording and lined up with the video by the motion of the wheels.
+- The run is in one piece, from the start until after the stop. It shows the bump at the end, and a
+  video that replaces it mustn't cut such a thing out either.
+- Written in the picture: `Real run`, the date, the speed, the time since the start, `path by phone,
+  turned to fit` and `Phone position: recorded, not used for steering`.
+- The red cells come from infrared, and the picture says so. Don't write that Dash avoids obstacles.
+- Clothes, bags and a toy can be seen behind the robot. That was looked at and
+  accepted before the video went in.
+- Text description: "Dash exploring a floor by itself, filmed by a fixed camera, next to its growing
+  map. At the end a red obstacle appears on the map, and Dash stops at the foot of a stand."
 
 ## Phone on the robot
 
@@ -90,7 +93,7 @@ video that replaces it:
 ```bash
 ffmpeg -ss 00:00:20 -t 10 -i full.mp4 -an -map_metadata -1 -filter_complex \
   "fps=10,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse" \
-  demo-fixed-camera.gif
+  clip.gif
 ```
 
 Too large? First fewer seconds, then `fps=8`, then `max_colors=64`.

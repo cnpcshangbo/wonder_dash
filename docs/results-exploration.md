@@ -124,10 +124,12 @@ These recordings are not published.
 
 ## The run in the replay
 
-The replay in the [README](../README.md#demo) shows a later run, from 19:28 the same day. It used
-the same program as run 6, set to a floor of 2.0 m and an infrared limit of 30. It isn't counted
-in the six runs above or anywhere else in these documents, and its recording isn't published. We
-picked it for the picture, and it isn't typical in how close the two lines lie.
+![The map growing as the robot explores, with the paths from wheels and phone](assets/demo-replay.gif)
+
+This isn't video. It's drawn from the recording of a later run, from 19:28 the same day. That run
+used the same program as run 6, set to a floor of 2.0 m and an infrared limit of 30. It isn't
+counted in the six runs above or anywhere else in these documents, and its recording isn't
+published. We picked it for the picture, and it isn't typical in how close the two lines lie.
 
 | What | Result |
 |---|---|
@@ -147,6 +149,27 @@ fair one, and it looks much like run 1.
 As before, there was no tape measure, so this shows that phone and wheels agree and not that either
 is right. The front infrared sensors never read more than 7. Nobody noted whether there were
 obstacles on the floor.
+
+## The run in the demo
+
+The video in the [README](../README.md#demo) shows a run from 2026-12-27. It isn't counted in the
+six runs above or anywhere else in these documents, and its recording isn't published. The floor
+was filmed by a fixed camera, and the map beside it was drawn afterwards from the recording. Both
+were lined up by the motion of the wheels.
+
+| What | Result |
+|---|---|
+| Ended by | "Bump or stall", after 103 s. Up to 360 s were allowed |
+| Covered | 177 cells, 0.44 m² |
+| Infrared limit | 30, for marking an obstacle and for backing away |
+
+It's the first recorded run in which infrared marked an obstacle. After 1 minute 32 seconds the
+front sensors saw the foot of a stand. Dash backed away, but only by 1 to 2 cm, and then turned
+close beside the stand. There it got caught, reported a bump and stopped by itself. So infrared
+noticed the stand, and Dash ran into trouble with it anyway.
+
+An older version of the program drove here. The one in this repository marks obstacles from 60 and
+backs away from 100, so it reacts later. It hasn't driven a real robot.
 
 ## What these runs do not show
 

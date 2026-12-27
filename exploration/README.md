@@ -6,8 +6,9 @@ repository without ROS.
 
 > [!WARNING]
 > **This version has not driven a real robot.** The runs of 2026-12-26 used earlier versions with
-> an older copy of the driver. Tests show that this one makes the same decisions from the same
-> sensor data and sends the same commands. They don't show how a real robot reacts to it.
+> an older copy of the driver, and so did the one in the [demo](../README.md#demo). Tests show that
+> this one makes the same decisions from the sensor data of the published run and sends the same
+> commands. They don't show how a real robot reacts to it.
 
 ## Try it without a robot
 
@@ -88,7 +89,7 @@ one ahead. [Experiment 3](../docs/experiments.md#3-frontier-exploration) compare
 |---|---|
 | Phone camera, `--tags` and `--avoid` | Puts obstacles with a printed tag on the map and drives around them |
 | Bump or stall reported by the robot | Ends the run. Always on |
-| Infrared | Marks a cell from 60 and turns away from 100. Always on, and only a helper: it sees no farther than about 10 cm, and in six real runs it never went off |
+| Infrared | Marks a cell from 60 and turns away from 100. Always on, and only a helper: it sees no farther than about 10 cm, and in the first six recorded runs it never went off. In a later one it did, with a limit of 30, and the robot [got caught all the same](../docs/results-exploration.md#the-run-in-the-demo) |
 
 **An obstacle without a tag is not seen.** [Seeing obstacles](../docs/obstacles.md) explains how
 it works, how to print the tags, what has been tested and in which order to try it.

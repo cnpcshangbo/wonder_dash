@@ -111,6 +111,9 @@ obstacles on the floor. Nobody had measured where they stood, so we can't tell a
 missed them from a robot that never came close. Measure the obstacles before the run, and do
 this experiment first.
 
+The run of 2026-12-27 did mark the foot of a stand, with the limit at 30, and the robot
+[got caught on it all the same](results-exploration.md#the-run-in-the-demo).
+
 Infrared is only a helper here. It sees a hand's width far, and light surfaces better than
 dark ones. The plan is to find obstacles with the [phone's camera](obstacles.md).
 

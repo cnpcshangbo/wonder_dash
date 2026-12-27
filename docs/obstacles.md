@@ -3,7 +3,8 @@
 **Status: the software works with drawn pictures and a simulated robot. It also reads the tag in
 the one real clip we have searched, a [close-up](assets/demo-phone-onboard.gif) from a standing
 robot. No distance has been checked, and no real robot has avoided anything with it.** The robot's
-infrared sensors have been tried in six recorded runs, and they are not enough.
+infrared sensors have been tried in six recorded runs and the one in the demo, and they are not
+enough.
 
 ## Three sensors, three jobs
 
@@ -28,6 +29,10 @@ In the later runs there were obstacles on the floor. None was marked and none av
 the limit had been halved. This doesn't prove that infrared failed to see them: nobody wrote
 down where they stood. By our rough calibration 30 means about 12 cm, and the robot may never have
 been that close to one. The sensors did work: the rear one went up to 255 in one of these runs.
+
+On 2026-12-27, with the limit at 30, infrared did mark something: the foot of a stand. It didn't
+help much. Dash backed away by 1 to 2 cm, turned beside the stand and got caught. The
+[video](../README.md#demo) shows it.
 
 Either way the conclusion is the same. A sensor that must be within a hand's width of a light
 surface can't be what a robot plans with. [Experiment 2](experiments.md#2-infrared-and-obstacles)

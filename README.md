@@ -24,20 +24,32 @@ teach and test odometry, mapping and exploration with the pair. There's nothing 
 
 ## Demo
 
-| Dash with the phone | From the phone on the robot | Replay of an exploration run |
-|---|---|---|
-| ![Dash with a phone on its back drives a short way and turns half round](docs/assets/demo-fixed-camera.gif) | ![A printed tag close up, seen by the phone on the standing robot](docs/assets/demo-phone-onboard.gif) | ![The map growing as the robot explores, with the paths from wheels and phone](docs/assets/demo-replay.gif) |
+<p align="center">
+  <img src="docs/assets/demo-exploration.gif" width="800"
+       alt="Dash exploring a floor by itself, filmed by a fixed camera, next to its growing map. At
+       the end a red obstacle appears on the map, and Dash stops at the foot of a stand.">
+</p>
 
-The clip on the left is a real drive from 2026-12-25. Dash follows commands there, a short drive
-and half a turn; it isn't exploring. The middle one is the phone's view of a printed
-[tag](docs/obstacles.md) from close up. Dash stands still there, and the clip runs at about six
-times real speed. Our tag finder reads the tag in every frame, but we haven't had a real robot
-steer by one yet. The one on the right isn't video: it's drawn from the recording of a run on
-2026-12-26 at 19:28, when the robot picked its own way and always headed for the nearest edge of
-the area it hadn't covered. The orange line is where the phone thought it was. It's moved to the
-same start, but it stays in ARKit's own axes and isn't aligned with the robot's. We picked this
-run for the picture. In it, the two sets of axes happened to point almost the same way, which they
-usually don't. [Here are the numbers](docs/results-exploration.md#the-run-in-the-replay).
+This is a real run from 2026-12-27, all in one piece. It plays at 8 times real speed, and at 2 times
+for the end. Dash picks its own way here and always drives to the nearest edge of the floor it
+hasn't covered. The map and the yellow line come from the robot's own odometry alone. The blue line
+is the path the phone measured; it's turned to fit and wasn't used for steering.
+
+Watch the end, because Dash doesn't get around the stand. After 1 minute 32 seconds its front
+infrared sensors see it, which is where the red cells come from. Dash backs away, but only by 1 to
+2 cm. Then it turns beside the stand, gets caught, reports a bump and stops by itself. The run
+lasted 103 seconds of the 360 it was allowed and covered 177 cells, or 0.44 m². An earlier version
+of the program drove here, not the one in this repository.
+[More about this run](docs/results-exploration.md#the-run-in-the-demo).
+
+<p align="center">
+  <img src="docs/assets/demo-phone-onboard.gif" width="360"
+       alt="A printed tag close up, seen by the phone on the standing robot">
+</p>
+
+And this is the phone's view of a printed [tag](docs/obstacles.md) from close up. Dash stands still
+there, and the clip runs at about six times real speed. Our tag finder reads the tag in every frame,
+but we haven't had a real robot steer by one yet.
 
 ## What works today
 
@@ -46,7 +58,7 @@ usually don't. [Here are the numbers](docs/results-exploration.md#the-run-in-the
 | Drive, sensors, lights and sounds through ROS 2 | Works. An older version drove one real Dash on 2026-12-25; the present one has only run with the simulated robot |
 | Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
 | Odometry | Works, with a wheel size that comes from a single measurement |
-| Frontier exploration | Four full runs of 90 s on the real robot, all with earlier versions. Two more were stopped early. A first run before these, which wasn't recorded, left its map by its own odometry. The replay above shows a later full run that isn't counted here. The version here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
+| Frontier exploration | Four full runs of 90 s on the real robot, all with earlier versions. Two more were stopped early. A first run before these, which wasn't recorded, left its map by its own odometry. The video above shows a later run that isn't counted here. The version here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
 | Seeing obstacles with the phone's camera | Only simulated. The tag finder has read drawn pictures and one real clip, a close-up. Every obstacle needs a [printed tag](docs/obstacles.md). One without a tag goes unseen, except by infrared at the last few centimetres |
 | Phone pose from ARKit | Recorded and drawn, then compared with the odometry afterwards. It isn't fused. It helps to steer only around tagged obstacles, so only in simulation |
 | Loop closure with AprilTags | Planned |
@@ -152,7 +164,7 @@ ros2 service call /dash/e_stop std_srvs/srv/SetBool "{data: true}"
 ## Measured results
 
 All of this comes from one robot. The exploration figures come from six recorded runs, and we have
-only one or two of everything else. The run in the replay above came later and isn't counted. No
+only one or two of everything else. The run in the video above came later and isn't counted. No
 distance was checked with a tape, and nobody else has repeated any of it. Where a number is only
 the robot's own claim, the table says so.
 
