@@ -125,8 +125,9 @@ These recordings are not published.
 ## The run in the replay
 
 The replay in the [README](../README.md#demo) shows a later run, from 19:28 the same day. It used
-the same program as run 6, set to a floor of 2.0 m and an infrared limit of 30. It isn't counted in
-the six runs above or anywhere else in these documents, and its recording isn't published.
+the same program as run 6, set to a floor of 2.0 m and an infrared limit of 30. It isn't counted
+in the six runs above or anywhere else in these documents, and its recording isn't published. We
+picked it for the picture, and it isn't typical in how close the two lines lie.
 
 | What | Result |
 |---|---|
@@ -135,7 +136,7 @@ the six runs above or anywhere else in these documents, and its recording isn't 
 | Covered | 171 cells, 0.43 m² |
 | Turning on the spot | 69 s, 77% |
 | Path | 2.1 m |
-| Phone against odometry, not aligned | Median 1.3 cm, 2.4 cm at the end, at most 3.7 cm |
+| Phone against odometry, not aligned | Median 1.3 cm, 2.3 cm at the end, at most 3.7 cm |
 | Phone against odometry, tested like run 1 | Median 2.0 and 1.9 cm, at most 3.8 cm |
 
 The row "not aligned" is partly luck. The phone's path is drawn in ARKit's own axes and only moved

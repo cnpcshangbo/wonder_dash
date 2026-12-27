@@ -26,6 +26,9 @@ docker build -t wonder_dash_dev:jazzy docker
 docker run --rm --init -v "$PWD":/src:ro wonder_dash_dev:jazzy /src/docker/test.sh
 ```
 
+If Podman on Fedora says "Permission denied" for `/src`, add `--security-opt label=disable` to the
+`docker run` command.
+
 This builds everything and runs the tests with the simulated robot. The tests for finding tags need
 OpenCV and are skipped there. The continuous integration does the same on ROS 2 Jazzy, Lyrical and
 Rolling, and runs the tag tests separately.
