@@ -6,7 +6,7 @@ repository without ROS.
 
 > [!WARNING]
 > **This version has not driven a real robot.** The runs of 2026-12-26 used earlier versions with
-> an older copy of the driver, and so did the one in the [demo](../README.md#demo). Tests show that
+> an older copy of the driver, and so did the two in the [demo](../README.md#demo). Tests show that
 > this one makes the same decisions from the sensor data of the published run and sends the same
 > commands. They don't show how a real robot reacts to it.
 

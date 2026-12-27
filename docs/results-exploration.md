@@ -152,10 +152,10 @@ obstacles on the floor.
 
 ## The run in the demo
 
-The video in the [README](../README.md#demo) shows a run from 2026-12-27. It isn't counted in the
-six runs above or anywhere else in these documents, and its recording isn't published. The floor
-was filmed by a fixed camera, and the map beside it was drawn afterwards from the recording. Both
-were lined up by the motion of the wheels.
+The first video in the [README](../README.md#demo) shows a run from 2026-12-27. It isn't counted
+in the six runs above or anywhere else in these documents, and its recording isn't published. The
+floor was filmed by a fixed camera, and the map beside it was drawn afterwards from the recording.
+Both were lined up by the motion of the wheels.
 
 | What | Result |
 |---|---|
@@ -170,6 +170,27 @@ noticed the stand, and Dash ran into trouble with it anyway.
 
 An older version of the program drove here. The one in this repository marks obstacles from 60 and
 backs away from 100, so it reacts later. It hasn't driven a real robot.
+
+## The run in three views
+
+The second video in the [README](../README.md#demo) shows an earlier run of the same day. It isn't
+counted anywhere else either, and its recording isn't published. The video stops after 64 seconds,
+because the fixed camera was moved later in the run. The table is about all of it.
+
+| What | Result |
+|---|---|
+| Ended by | No data from the robot for 0.5 s, after 131.5 s. The stop was confirmed |
+| Covered | 240 cells, 0.60 m² |
+| Path | 3.39 m |
+| Infrared limit | 30. No obstacle was marked |
+
+The rule was the same, always to the nearest edge of the covered floor. Printed tags stood along the
+walls, and the phone filmed them, but nothing on the robot used them.
+
+The robot reported a bump 3.4 s after the start, for 1.24 s, while it turned on the spot. The
+video shows it on open floor at that moment, with nothing beside it, so we take it for a false
+report. This older version of the program stopped only for reports longer than 2 s and drove on.
+The one in this repository would have ended the run there.
 
 ## What these runs do not show
 

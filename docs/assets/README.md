@@ -8,13 +8,15 @@ documents link to them.** A file that still says `WONDER_DASH_PLACEHOLDER` hasn'
 | `banner.png` | Robot with phone, next to its map | 1600 × 500, under 500 kB | Done. Photo of 2026-12-25, map of 2026-12-26 |
 | `phone-mount.jpg` | The phone in its rubber bands | 800 × 500 | Done, 2026-12-25 |
 | `demo-exploration.gif` | An exploration run: fixed camera on the left, map on the right | 800 × 450, 22 s, under 5 MB | Done, from the run of 2026-12-27 |
-| `demo-phone-onboard.gif` | The phone's view of a printed tag, close up | 480 × 360, 10 s, 2 MB | Done. To be replaced by the view during a run |
+| `demo-three-views.gif` | An exploration run: fixed camera, phone on the robot, map | 800 × 500, 18 s, under 5 MB | Done, from the first half of another run of 2026-12-27 |
+| `demo-phone-onboard.gif` | The phone's view of a printed tag, close up | 480 × 360, 10 s, 2 MB | Done |
 | `demo-replay.gif` | The map growing, with both paths. In [the results](../results-exploration.md#the-run-in-the-replay), not in the README | 480 wide, 10 to 17 s, under 5 MB | Done, from the recording of the run at 19:28 on 2026-12-26 |
 | `map-run2.png` | Finished map of the run | 1280 × 1472 | Done, from the recording |
 | `architecture.svg` | Parts and connections, with planned ones marked | About 1200 wide | Done |
 
-Larger videos stay out of git. Attach `demo-exploration.mp4`, `demo-phone-onboard.mp4` and
-`demo-replay.mp4` to a release: H.264, 1280 × 720 or larger, no sound. There is no release yet.
+Larger videos stay out of git. Attach `demo-exploration.mp4`, `demo-three-views.mp4`,
+`demo-phone-onboard.mp4` and `demo-replay.mp4` to a release: H.264, 1280 × 720 or larger, no
+sound. There is no release yet.
 
 ## Before any file goes in
 
@@ -53,19 +55,23 @@ Larger videos stay out of git. Attach `demo-exploration.mp4`, `demo-phone-onboar
 - Text description: "Dash exploring a floor by itself, filmed by a fixed camera, next to its growing
   map. At the end a red obstacle appears on the map, and Dash stops at the foot of a stand."
 
-## Phone on the robot
+## Three views
 
-The present file shows tag 5 from close up, at about six times real speed, while the robot stands
-still. The video it comes from has a file date of 2026-12-26 and belongs to no recorded run. For the
-video that replaces it:
+- Fixed camera, phone on the robot and map, in step. They were lined up by motion.
+- It's the first 64 of 131.5 seconds, without a cut. The picture says "This is the first half of the
+  run". The fixed camera was moved during the rest, so that part stays out.
+- Written in the picture: `Phone and tags: recorded, not used for steering`, besides the date, the
+  speed and the time since the start.
+- **Check a phone view most carefully.** The camera is low and turns all the way round, so it sees
+  the whole room. In this one the windows are too bright to show what's outside. Clothes and
+  furniture can be seen, which was looked at and accepted before the video went in.
+- Text description: "Dash exploring a floor by itself in three views: a fixed camera, the phone on
+  the robot, and the growing map."
 
-- Source: the phone's own recording of a run. If there is none for the run of 2026-12-26, use
-  a later run and write its date in the picture, not that of the other two.
-- Part: the same seconds as the fixed camera, if it is the same run.
-- **Check this one most carefully.** The camera is low and turns all the way round, so it sees the
-  whole room.
-- Written in the picture: `Phone view. Not used for steering`.
-- Text description: "The view from the phone on the robot".
+## Phone on the robot, close up
+
+This clip shows tag 5 from close up, at about six times real speed, while the robot stands still.
+The video it comes from has a file date of 2026-12-26 and belongs to no recorded run.
 
 ## Replay
 
