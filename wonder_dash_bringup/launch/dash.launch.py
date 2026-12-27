@@ -1,4 +1,8 @@
 """Start the driver and publish the robot model."""
+from pathlib import Path
+import tempfile
+import uuid
+
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import (
@@ -9,6 +13,8 @@ from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
+    # A new name each time. The driver makes the file, so a restarted one finds it.
+    restart_file = Path(tempfile.gettempdir(), f'wonder_dash_{uuid.uuid4().hex}')
     arguments = [
         DeclareLaunchArgument(
             'backend', default_value='ble', choices=['ble', 'fake'],
@@ -36,12 +42,14 @@ def generate_launch_description():
     driver = Node(
         package='wonder_dash_driver', executable='dash_driver', namespace=namespace,
         output='screen',
-        # A crashed driver leaves the robot driving. Starting again stops it.
+        # A crashed driver leaves the robot driving. Starting again stops it. A program may
+        # have kept publishing cmd_vel; restart_file tells the new driver not to follow that.
         respawn=True, respawn_delay=1.0,
         parameters=[LaunchConfiguration('params_file'), {
             'backend': LaunchConfiguration('backend'),
             'address': ParameterValue(LaunchConfiguration('address'), value_type=str),
             'frame_prefix': ParameterValue(prefix, value_type=str),
+            'restart_file': str(restart_file),
         }])
     model_publisher = Node(
         package='robot_state_publisher', executable='robot_state_publisher',

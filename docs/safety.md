@@ -9,9 +9,15 @@
 - An action moves the wrong way, stalls, times out or loses wheel data.
 
 After a reconnect the driver sends a stop first and never replays old commands. After any
-interruption (a reconnect, being picked up, the emergency stop) `cmd_vel` has to pause
-for 0.5 s or send zero before the robot follows it again, so a program that keeps
-publishing doesn't restart it.
+interruption (a reconnect, a crash of the driver, being picked up, the emergency stop) `cmd_vel`
+has to pause for 0.5 s or send zero before the robot follows it again, so a program that keeps
+publishing doesn't restart it. Until then `/diagnostics` says that the driver is waiting.
+
+The pause only protects while one program publishes `cmd_vel`. If a second one sends zero, the
+first is followed again. Actions aren't held back: a program that repeats its goal after an
+interruption moves the robot. After a crash the new driver only knows that it has to wait if our
+launch file started it. If you start one by hand, first end every program that publishes
+`cmd_vel`.
 
 ## When the robot does not stop by itself
 

@@ -340,6 +340,31 @@ def test_a_steady_command_stream_does_not_restart_the_robot(interrupt, pause):
     assert rig.fake.velocity[0] > 0.1
 
 
+@pytest.mark.parametrize('heard_after', [0.5, 4.0, 100.0])
+@pytest.mark.parametrize('pause', ['silence', 'zero'])
+def test_a_restarted_driver_does_not_follow_a_steady_command_stream(heard_after, pause):
+    rig = Rig(settle_time=3.0, wait_for_pause=True)
+    rig.run(heard_after)
+    rig.drive(0.15, 0.0, 5.0)
+    assert not rig.core.moving and rig.fake.velocity == [0.0, 0.0]
+    assert rig.core.refusing(rig.now)
+    if pause == 'silence':
+        rig.run(0.6)
+    else:
+        rig.core.command_velocity(0.0, 0.0, rig.now)
+    assert not rig.core.refusing(rig.now)
+    rig.drive(0.15, 0.0, 1.0)
+    assert rig.fake.velocity[0] > 0.1
+
+
+def test_a_driver_started_by_hand_follows_the_first_command():
+    rig = Rig(settle_time=3.0)
+    rig.run(4.0)
+    assert not rig.core.refusing(rig.now)
+    rig.drive(0.15, 0.0, 1.0)
+    assert rig.fake.velocity[0] > 0.1
+
+
 def test_a_lifted_robot_never_gets_a_drive_command():
     rig = Rig()
     rig.fake.lifted = True

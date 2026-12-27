@@ -6,7 +6,7 @@ import unittest
 
 from geometry_msgs.msg import Twist
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, RegisterEventHandler
+from launch.actions import GroupAction, IncludeLaunchDescription, RegisterEventHandler
 from launch.event_handlers import OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
@@ -15,21 +15,29 @@ from launch_testing.actions import ReadyToTest
 from nav_msgs.msg import Odometry
 import rclpy
 
-PIDS = []       # of every driver process that was started
+PIDS = []       # of every process that was started as driver of the robot 'dash'
 
 
 def remember(event, _context):
-    if 'dash_driver' in event.process_name:
+    if 'dash_driver' in event.process_name and '__ns:=/dash' in event.cmd:
         PIDS.append(event.pid)
 
 
-def generate_test_description():
+def robot(namespace):
     launch_file = PathJoinSubstitution(
         [FindPackageShare('wonder_dash_bringup'), 'launch', 'dash.launch.py'])
+    return IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(launch_file),
+        launch_arguments={'backend': 'fake', 'namespace': namespace}.items())
+
+
+def generate_test_description():
     return LaunchDescription([
         RegisterEventHandler(OnProcessStart(on_start=remember)),
-        IncludeLaunchDescription(PythonLaunchDescriptionSource(launch_file),
-                                 launch_arguments={'backend': 'fake'}.items()),
+        # After the group its arguments are gone, and the second robot brings its own. A
+        # restarted driver still has to belong to the robot that lost one.
+        GroupAction([robot('dash')]),
+        robot('other'),
         ReadyToTest(),
     ])
 
@@ -66,11 +74,24 @@ class TestCrash(unittest.TestCase):
         self.drive_until(lambda: self.speeds, 'the first driver')
         self.wait(4.0)
         self.drive_until(lambda: self.speeds[-1] > 0.1, 'the robot to drive')
-        os.kill(PIDS[0], signal.SIGKILL)
+        # On a busy computer a new driver may hear a program that publishes all along only
+        # after settle_time. The second round does the same by starting late.
+        for late in (0.0, 4.0):
+            with self.subTest(late=late):
+                self.crash_and_return(late)
+
+    def crash_and_return(self, late):
+        drivers = len(PIDS)
+        os.kill(PIDS[-1], signal.SIGKILL)
         self.wait(0.5)
         self.speeds.clear()
-        self.drive_until(lambda: self.speeds, 'the second driver')
-        self.assertEqual(len(PIDS), 2)
+        if late:
+            end = time.monotonic() + 15.0
+            while not self.speeds and time.monotonic() < end:
+                self.wait(0.1)
+            self.wait(late)
+        self.drive_until(lambda: self.speeds, 'the next driver')
+        self.assertEqual(len(PIDS), drivers + 1)
         end = time.monotonic() + 5.0        # past settle_time, with commands all along
         self.drive_until(lambda: time.monotonic() > end, 'five seconds')
         self.assertEqual(set(self.speeds), {0.0})

@@ -15,6 +15,9 @@ from . import kinematics, protocol
 from .link import EventKind
 
 
+WAITING = 'waiting for cmd_vel to pause or send zero after an interruption'
+
+
 @dataclass(frozen=True)
 class DriverConfig:
     """Tunable behaviour. The ROS node exposes every field as a parameter."""
@@ -25,6 +28,7 @@ class DriverConfig:
     sensor_timeout: float = 0.5         # s without wheel data before a motion aborts
     settle_time: float = 3.0            # s after connecting before the robot may move
     coast_time: float = 0.1             # s, how far ahead of the target a motion stops
+    wait_for_pause: bool = False        # first cmd_vel has to pause once, see command_velocity
     stop_when_lifted: bool = True
     drive_encoding: str = 'packed'
     packed_linear_lsb: float = protocol.PACKED_LINEAR_LSB
@@ -171,8 +175,9 @@ class DashCore:
         self.bad_packets = 0
         self.reconnects = -1            # the first connection is not a reconnect
         self._velocity = (0.0, 0.0)
-        self._velocity_stamp = -math.inf
-        self._refused = False           # see command_velocity
+        # A stamp in the future: no silence before the first cmd_vel counts as a pause.
+        self._velocity_stamp = math.inf if cfg.wait_for_pause else -math.inf
+        self._refused = cfg.wait_for_pause      # see command_velocity
         self._settling = False          # connected less than settle_time ago
         self._settled_at = -math.inf
         self._stops_left = 0
@@ -197,6 +202,10 @@ class DashCore:
             return 'robot is lifted'
         return ''
 
+    def refusing(self, now):
+        """Whether cmd_vel is being ignored until it pauses."""
+        return self._refused and now - self._velocity_stamp <= self.config.cmd_timeout
+
     def command_velocity(self, linear, angular, now):
         """
         Handle one cmd_vel message. It takes over from a running motion.
@@ -204,7 +213,9 @@ class DashCore:
         Returns why the robot does not follow it, or an empty string. Once
         commands have been refused, they stay refused until they pause or say
         stop. Otherwise a program that keeps publishing would restart the robot
-        the moment it reconnects or is put down.
+        the moment it reconnects or is put down. The same goes for a program that was
+        publishing before this driver started, if wait_for_pause is set. It may be
+        heard only after settle_time.
         """
         self.cancel_motion('replaced by cmd_vel', MotionState.ABORTED)
         if not (math.isfinite(linear) and math.isfinite(angular)):
@@ -218,7 +229,7 @@ class DashCore:
         if reason:
             self._refused = not stop
         elif self._refused:
-            reason = 'waiting for cmd_vel to pause after an interruption'
+            reason = WAITING
         if reason:
             self._halt()
         else:

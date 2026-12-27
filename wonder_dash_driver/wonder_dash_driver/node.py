@@ -1,8 +1,9 @@
 """ROS 2 node for the Wonder Workshop Dash robot. Unofficial."""
 from __future__ import annotations
 
-from dataclasses import fields
+from dataclasses import fields, replace
 import math
+from pathlib import Path
 import signal
 import threading
 import time
@@ -26,7 +27,7 @@ from wonder_dash_msgs.action import DriveDistance, Turn
 from wonder_dash_msgs.srv import PlaySound, SetLight
 
 from . import protocol
-from .core import DashCore, DriverConfig, MotionRejected, MotionState
+from .core import DashCore, DriverConfig, MotionRejected, MotionState, WAITING
 from .fake import FakeDash
 from .link import EventKind
 
@@ -46,6 +47,8 @@ PARAMETER_HELP = {
     'cmd_timeout': 'Stop when cmd_vel has been silent for this many seconds.',
     'sensor_timeout': 'Abort a motion when wheel data is older than this, in seconds.',
     'settle_time': 'Refuse to move for this many seconds after connecting.',
+    'wait_for_pause': 'Follow cmd_vel only after it has paused once or sent zero. Always so '
+                      'when the launch file starts a crashed driver again.',
     'coast_time': 'Actions stop this many seconds of travel before the target. Raise it if '
                   'they go too far.',
     'stop_when_lifted': 'Refuse to move while the robot reports being picked up.',
@@ -137,6 +140,23 @@ class DashNode(Node):
         self._config = DriverConfig(**{
             f.name: self._parameter(f.name, f.default, PARAMETER_HELP.get(
                 f.name, 'See doc/protocol.md.')) for f in fields(DriverConfig)})
+        restart_file = self._parameter(
+            'restart_file', '', 'Set by the launch file to a new name. If the file exists, '
+            'this driver is a restarted one, and wait_for_pause applies.')
+        if restart_file and self._restarted(Path(restart_file)):
+            self.get_logger().warning('started again: cmd_vel has to pause or send zero first')
+            self._config = replace(self._config, wait_for_pause=True)
+
+    def _restarted(self, file):
+        """Whether an earlier driver made this file. Make it if not."""
+        try:
+            file.touch(exist_ok=False)
+        except FileExistsError:
+            return True
+        except OSError as error:
+            self.get_logger().warning(f'cannot tell whether this is a restart: {error}')
+            return True
+        return False
 
     def _make_link(self):
         if self._backend == 'fake':
@@ -346,6 +366,7 @@ class DashNode(Node):
             slowest, self._slowest_write = self._slowest_write, 0.0
             self._packets, self._packets_since = 0, now
             connected, reason = self.link.connected, core.blocked_reason()
+            reason = reason or (WAITING if core.refusing(now) else '')
             dot = core.dot
             values = {
                 'backend': self._backend,
