@@ -918,8 +918,9 @@ def parse(argv=None):
         help='shorter side of the clear floor, measured with a tape; 1.8 to 4')
     add('--fake', action='store_true', help='use the simulated robot; nothing moves')
     add('--goals', choices=('nearest', 'soonest'), default='nearest',
-        help="how to choose the next goal. 'nearest' ran on a real robot once; 'soonest' counts "
-             'the time to turn and has only been simulated (default: %(default)s)')
+        help="how to choose the next goal. Earlier versions of this program ran 'nearest' on a real "
+             "robot; 'soonest' counts the time to turn and has only been simulated "
+             '(default: %(default)s)')
     add('--address', default='', help='Bluetooth address of the robot (default: the first found)')
     add('--phone', metavar='ADDRESS', help='network address of a phone that runs iMuninn; '
         'recorded, never used for steering without --avoid')

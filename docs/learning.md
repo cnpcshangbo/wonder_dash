@@ -131,12 +131,13 @@ score for each result. As an exercise:
 | Score | New cells per second, minus a penalty for collisions |
 | What it has to beat | Nearest frontier, and soonest reachable frontier |
 
-The last row matters most. In simulation, simply counting the time to turn covered 389 cells
-instead of 216 (medians of 80 runs each). A learned rule that beats only the weaker one has shown
-little. And one that wins in simulation has shown nothing about the real robot yet.
+The last row matters most. In simulation, on a floor of 1.8 m, simply counting the time to turn
+covered 389 cells instead of 216 (medians of 80 runs each). A learned rule that beats only the
+weaker one has shown little. And one that wins in simulation has shown nothing about the real
+robot yet.
 
-Needed first: a simulator with obstacles, wheel slip and sensor noise. The present one has
-none.
+Needed first: a simulator with obstacles, wheel slip and sensor noise. `simulate.py` has boxes, but
+its wheels never slip.
 
 ## The data
 

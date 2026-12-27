@@ -39,9 +39,9 @@ that difference matters for learning or research is itself an open question.
 How much does an exploration rule gain when it counts the time to turn, on a robot
 that turns slowly?
 
-- Have: one real run with the nearest-frontier rule: 75% of the time went into turning. In
-  simulation, counting the turn covered 389 cells instead of 216 (medians of 80 runs each). Both
-  rules are in [exploration/](../exploration/README.md).
+- Have: four real runs of 90 s with the nearest-frontier rule: 74 to 77% of the time went into
+  turning. In simulation, on a floor of 1.8 m, counting the turn covered 389 cells instead of 216
+  (medians of 80 runs each). Both rules are in [exploration/](../exploration/README.md).
 - Missing: the same on the real robot, several floors, obstacles.
 - First test: both rules, at least five runs each in mixed order, prediction written before.
 - Risk: real floors end the paths that look good on an empty one.
@@ -56,7 +56,7 @@ Driving to a known marker repairs the position but costs time for exploring. Whe
 it worth it?
 
 - Have: a [design](apriltag-loop-closure.md), and one observation: exploring for new floor
-  only, the robot never came back to an earlier place in 90 s.
+  only, the robot came back to an earlier place twice in four runs of 90 s, by chance.
 - Missing: tags, detection, correction, ground truth. That is most of it.
 - First test: on the same floor and for the same time, "never go back" against "go back after
   a fixed distance". Measure the true error at tape crosses *and* the covered area.
@@ -70,11 +70,11 @@ Carrillo et al., 2012, on measuring uncertainty; Cadena et al., 2016, on SLAM in
 
 Phone tracking can fail without a warning. Can cheap wheels notice it in time?
 
-- Have: seven runs. In one the phone missed about 0.4 m of motion, probably because its camera
-  was covered. In the six exploration runs phone and wheels stayed within a few centimetres of
-  each other, apart from a shift of about 5 cm in the first turn of one run that we can't
- explain. A simple alarm exists: 12 cm of disagreement for 2 s. It never went off in them, and it
-  hasn't met a real failure.
+- Have: seven runs. In one the phone missed about 0.4 m of motion, probably because its camera was
+  covered. In the six exploration runs, with the axes fitted to the first 30 s, phone and wheels
+  stayed 1 to 5 cm apart in the rest of each run (median), at most 11 cm. In the first turn of one
+  run the phone shifted by about 5 cm, and we can't explain it. A simple alarm exists: 12 cm of
+  disagreement for 2 s. It never went off in them, and it hasn't met a real failure.
 - Missing: many more failures, caused on purpose and labelled: covered camera, bare walls,
   darkness, fast turns, a slipping phone.
 - First test: provoke each failure ten times, and do as many normal runs. Set the alarm limit

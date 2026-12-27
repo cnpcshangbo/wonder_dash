@@ -228,6 +228,8 @@ class DashCore:
     def set_estop(self, active):
         """Latch or release the emergency stop. Releasing never starts motion."""
         self.estopped = active
+        if active:
+            self._refused = True    # even if no cmd_vel arrives before the release
         self.cancel_motion('emergency stop', MotionState.ABORTED)
         self._halt()
 

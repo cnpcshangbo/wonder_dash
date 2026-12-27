@@ -101,7 +101,7 @@ Plot the raw value against distance for every surface. Light spreads out, so try
 centimetres. Then choose a limit at which the robot should stop: how far can it still roll, and
 how far away is a *black* wall at that value?
 
-It counts as a result with three runs per surface, the distance at which each was noticed in the
+What counts as a result: three runs per surface, the distance at which each was noticed in the
 worst of them, and a limit with a reason.
 
 We have one obstacle and one run. In one exploration run the sensor read 48 with something

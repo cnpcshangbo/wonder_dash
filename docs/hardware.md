@@ -28,7 +28,7 @@ Tried with one phone, as in the picture of 2026-12-25:
    mounted as in the picture, ARKit missed about 0.4 m of motion. A covered camera is the likely
    cause, but not proven.
 4. Drive 0.3 m and turn half round. Check that nothing slipped and that the robot doesn't
-  tip.
+   tip.
 
 Good to know:
 

@@ -26,13 +26,13 @@ teach and test odometry, mapping and exploration with the pair. There's nothing 
 
 | Dash with the phone | From the phone on the robot | Replay of the exploration run |
 |---|---|---|
-| ![Dash with a phone on its back drives forward and turns half round](docs/assets/demo-fixed-camera.gif) | ![Planned: the view from the phone on the robot, not recorded yet](docs/assets/demo-phone-onboard.gif) | ![The map growing as the robot explores, with the paths from wheels and phone](docs/assets/demo-replay.gif) |
+| ![Dash with a phone on its back drives a short way and turns half round](docs/assets/demo-fixed-camera.gif) | ![Planned: the view from the phone on the robot, not recorded yet](docs/assets/demo-phone-onboard.gif) | ![The map growing as the robot explores, with the paths from wheels and phone](docs/assets/demo-replay.gif) |
 
-The clip on the left is a real drive from 2026-12-25. Dash follows commands there, forward 0.3 m and
-half a turn; it isn't exploring. We haven't recorded the middle one yet. The one on the right isn't
-video: it's drawn from the recording of 2026-12-26, when the robot picked its own way and always
-headed for the nearest edge of the area it hadn't covered.
-[Here are the numbers](docs/results-exploration.md).
+The clip on the left is a real drive from 2026-12-25. Dash follows commands there, a short drive
+and half a turn; it isn't exploring. We haven't recorded the middle one yet. The one on the right
+isn't video: it's drawn from the recording of 2026-12-26, when the robot picked its own way and
+always headed for the nearest edge of the area it hadn't covered. [Here are the
+numbers](docs/results-exploration.md).
 
 ## What works today
 
@@ -41,7 +41,7 @@ headed for the nearest edge of the area it hadn't covered.
 | Drive, sensors, lights and sounds through ROS 2 | Works. An older version drove one real Dash on 2026-12-25; the present one has only run with the simulated robot |
 | Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
 | Odometry | Works, with a wheel size that comes from a single measurement |
-| Frontier exploration | Four full runs of 90 s on the real robot, all with earlier versions. Two more were stopped early, and in the very first one the robot drove off the edge of its map. The version here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
+| Frontier exploration | Four full runs of 90 s on the real robot, all with earlier versions. Two more were stopped early. A first run before these, which wasn't recorded, left its map by its own odometry. The version here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
 | Seeing obstacles with the phone's camera | Only simulated, and tried on drawn pictures. Every obstacle needs a [printed tag](docs/obstacles.md). One without a tag goes unseen, except by infrared at the last few centimetres |
 | Phone pose from ARKit | Recorded and drawn, then compared with the odometry afterwards. It isn't fused. It helps to steer only around tagged obstacles, so only in simulation |
 | Loop closure with AprilTags | Planned |
@@ -76,6 +76,9 @@ git clone https://github.com/cnpcshangbo/wonder_dash.git && cd wonder_dash
 docker build -t wonder_dash_dev:jazzy docker
 docker run --rm -it --name dash -v "$PWD":/src:ro wonder_dash_dev:jazzy
 ```
+
+If Podman on Fedora says "Permission denied" for `/src`, add `--security-opt label=disable` to the
+last command.
 
 Inside the container, build and start the simulated robot:
 
@@ -173,7 +176,8 @@ There's more on the [driver tests](docs/results-driver.md), the
 
 <p align="center">
   <img src="docs/assets/map-run2.png" width="480"
-       alt="Map of the exploration run with covered cells, goals and the paths from wheels and phone">
+       alt="Map of the exploration run with covered cells, goals and the paths from wheels and
+       phone">
 </p>
 
 ## Architecture
@@ -220,9 +224,9 @@ integration does.
 
 | Tested with | |
 |---|---|
-| ROS 2 Jazzy, Python 3.12, bleak 0.21.1 | All tests |
-| ROS 2 Lyrical and Rolling, Python 3.14, bleak 2.1.1 | All tests |
-| Python 3.12 and 3.13, no ROS, with OpenCV | The parts that need no ROS. Only here are the tests for finding tags run |
+| ROS 2 Jazzy, Python 3.12, bleak 0.21.1 | All tests except those for finding tags, which need OpenCV |
+| ROS 2 Lyrical and Rolling, Python 3.14, bleak 2.1.1 | The same |
+| Python 3.12 and 3.13, no ROS, with OpenCV | The parts that need no ROS, and the tests for finding tags |
 
 Head movement, an obstacle stop and an RViz launch for the driver are still missing, and we
 haven't tested several robots together. If you'd like to report a result or change the code, start

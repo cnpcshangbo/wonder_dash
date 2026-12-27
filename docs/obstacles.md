@@ -77,7 +77,7 @@ phone's track + robot's track ──► least squares ──► angle, offset, m
 ```
 
 1. Picture and pose carry the same clock, the phone's. So a delay in the network doesn't
-  shift a tag in the phone's world. It does matter for the fit below, which compares the phone
+   shift a tag in the phone's world. It does matter for the fit below, which compares the phone
    with the newest position of the robot: in our runs the robot's packets came about 0.05 s late,
    5 mm of driving.
 2. The tag is remembered in the phone's world. When the fit gets better, all tags on the map
@@ -87,7 +87,7 @@ phone's track + robot's track ──► least squares ──► angle, offset, m
    the angle can't be seen. Then the program assumes that the camera points straight ahead, give
    or take 6 degrees.
 4. A phone that contradicts the wheels by more than 12 cm for more than 2 seconds isn't
-  believed any more. The obstacles stay where they were, and new ones are not added. With
+   believed any more. The obstacles stay where they were, and new ones are not added. With
    `--avoid` this ends the run.
 
 We replayed the six recorded runs, giving the fit one reading after the other:
@@ -161,7 +161,7 @@ python3 exploration/tags.py find phone.mcap --tags tags.json --picture view.png 
   --run runs/<your run>
 ```
 
-Look at `view.png` first. Videos show rooms and people. Keep them private.
+Look at `view.png` first. **Videos show rooms and people. Keep them private.**
 
 ## The order of tests
 

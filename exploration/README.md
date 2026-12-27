@@ -32,8 +32,8 @@ python3 exploration/simulate.py --boxes 3 --floor 2.0
 ## With a robot
 
 1. Read [Safety](../docs/safety.md), also the part about programs that choose their own way.
-2. Clear a square of at least 1.8 × 1.8 m and measure it. Close it off on all sides with
-   something solid. The program also stops the robot 25 cm before the edge of that square, but
+2. Clear a square of at least 1.8 × 1.8 m and measure it. **Close it off on all sides with
+   something solid.** The program also stops the robot 25 cm before the edge of that square, but
    don't rely on that: it goes by the robot's own estimate of where it is, knows nothing about
    narrower parts, and does nothing while Bluetooth is down.
 3. `pip install bleak`. Close the official app and the ROS 2 driver: Dash accepts one connection.
@@ -47,7 +47,11 @@ python3 exploration/simulate.py --boxes 3 --floor 2.0
    with tape. Then *Start*.
 6. Afterwards measure where it really is, and write that into `truth.json` in the recording.
 
-If the page says PICK UP THE ROBOT, do it at once. Hold it by the body, not by the wheels.
+If the page says PICK UP THE ROBOT, do it at once. Hold it by the body, not by the wheels. Do the
+same if the program or the computer dies while the robot drives: nothing else stops it then, and
+nothing starts the program again. Linux may keep
+the old connection open. If the program cannot find the robot afterwards, run
+`bluetoothctl disconnect <address>` first.
 
 ## Options
 
@@ -87,7 +91,7 @@ one ahead. [Experiment 3](../docs/experiments.md#3-frontier-exploration) compare
 | Bump or stall reported by the robot | Ends the run. Always on |
 | Infrared | Marks a cell from 60 and turns away from 100. Always on, and only a helper: it sees no farther than about 10 cm, and in six real runs it never went off |
 
-An obstacle without a tag isn't seen. [Seeing obstacles](../docs/obstacles.md) explains how
+**An obstacle without a tag is not seen.** [Seeing obstacles](../docs/obstacles.md) explains how
 it works, how to print the tags, what has been tested and in which order to try it.
 
 ## What ends a run

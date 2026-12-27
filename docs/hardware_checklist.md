@@ -188,8 +188,8 @@ worked out from the published distances:
 | 20 cm | 0.254, 0.254 m | 13, 13 |
 | 30 cm | nothing | under 10 |
 
-So the sensors still tell distances apart at 5 cm; it is the borrowed formula that doesn't
-. Raw value ≈ 4500 to 5300 ÷ (distance in cm)² fits both points, but two points on one
+So the sensors still tell distances apart at 5 cm; it is the borrowed formula that
+doesn't. Raw value ≈ 4500 to 5300 ÷ (distance in cm)² fits both points, but two points on one
 surface are not enough to change the driver. To get a curve:
 
 1. Stand a sheet of white paper upright against something heavy. Put the robot's front

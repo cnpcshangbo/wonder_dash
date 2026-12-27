@@ -26,8 +26,9 @@ docker build -t wonder_dash_dev:jazzy docker
 docker run --rm --init -v "$PWD":/src:ro wonder_dash_dev:jazzy /src/docker/test.sh
 ```
 
-This builds everything and runs all tests with the simulated robot. The continuous integration
-does the same on ROS 2 Jazzy, Lyrical and Rolling.
+This builds everything and runs the tests with the simulated robot. The tests for finding tags need
+OpenCV and are skipped there. The continuous integration does the same on ROS 2 Jazzy, Lyrical and
+Rolling, and runs the tag tests separately.
 
 - Passing tests show that the code agrees with our description of the protocol. They do not
   show that a real robot behaves that way. Say in the pull request whether you tried one.

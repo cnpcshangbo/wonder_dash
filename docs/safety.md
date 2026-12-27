@@ -36,7 +36,7 @@ What the driver does about it:
 Drive only where a runaway robot is safe, stay within reach, and be ready to pick it up.
 The infrared sensors do not stop the robot, and it can't see stairs or table edges.
 
-Picking it up may not stop the wheels at once. In one test they ran on for about 5 seconds
+**Picking it up may not stop the wheels at once.** In one test they ran on for about 5 seconds
 by eye. Hold it by the body and keep fingers off the wheels.
 
 ## When a program chooses the way

@@ -316,9 +316,15 @@ def start_during_an_estop(rig):
     rig.core.set_estop(False)
 
 
+def press_estop_briefly(rig):
+    rig.core.set_estop(True)
+    rig.run(0.06)            # no cmd_vel message arrives during this time
+    rig.core.set_estop(False)
+
+
 @pytest.mark.parametrize('interrupt', [
     reconnect, drop_briefly, start_during_a_drop, lift_and_put_down, lift_briefly,
-    start_during_an_estop])
+    start_during_an_estop, press_estop_briefly])
 @pytest.mark.parametrize('pause', ['silence', 'zero'])
 def test_a_steady_command_stream_does_not_restart_the_robot(interrupt, pause):
     rig = Rig()
