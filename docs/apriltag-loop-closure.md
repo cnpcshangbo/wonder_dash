@@ -1,9 +1,10 @@
 # AprilTag loop closure: a design
 
-**Status: planned. The program that finds tags is written and works with drawn pictures; no tag
-has been printed, and nothing here has been measured on the robot.** The same tags first serve
-another purpose, [seeing obstacles](obstacles.md). Numbers about our robot come from [its
-exploration runs](results-exploration.md); limits marked *proposal* are where we would start.
+**Status: planned. The program that finds tags is written and works with drawn pictures. It also
+reads the tag in one real clip, a close-up. Nothing here has been measured on the robot.** The
+same tags first serve another purpose, [seeing obstacles](obstacles.md). Numbers about our robot
+come from [its exploration runs](results-exploration.md); limits marked *proposal* are where we
+would start.
 
 ## What it should do
 

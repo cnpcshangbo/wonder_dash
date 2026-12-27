@@ -266,9 +266,9 @@ distance. Compare the places on the map with the tape.
 What counts as a result: the two farthest distances with the exposure time of the phone, and the
 error of each box on the map in three runs.
 
-So far we have drawn pictures only, with a focal length of 1500 pixels and an exposure of 1/60
-s. Both are assumptions. They say 3.8 m standing and 0.9 m turning. Real light, real blur and the
-robot's head in the picture will change that.
+So far our distances come from drawn pictures only, with a focal length of 1500 pixels and an
+exposure of 1/60 s. Both are assumptions. They say 3.8 m standing and 0.9 m turning. Real light,
+real blur and the robot's head in the picture will change that.
 
 ## 6. AprilTag loop closure
 

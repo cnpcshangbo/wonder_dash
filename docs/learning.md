@@ -15,7 +15,7 @@ data it leaves behind. [Course](course.md) puts them in an order.
 | [Range sensing](#range-sensing) | Infrared, which depends on the surface as well as the distance | Available |
 | [Exploration](#active-exploration) | Choosing where to go next | Available: program, simulation and real runs. The second rule is only simulated |
 | [Comparing sensors](#two-sensors-two-sets-of-axes) | Phone and wheels disagree | Done; data of one run and analysis available |
-| [AprilTags](#apriltags) | See obstacles, recognise a place | Program for the first available, tested with drawn pictures. The second is planned |
+| [AprilTags](#apriltags) | See obstacles, recognise a place | Program for the first available, tested with drawn pictures and one real clip. The second is planned |
 | [Sensor fusion](#sensor-fusion) | Combine sensors by how far each can be trusted | Planned |
 | [SLAM](#slam) | Build a map and find yourself in it, at the same time | Planned. **This project does not do SLAM yet** |
 | [Reinforcement learning](#reinforcement-learning) | Learn where to go | Idea |

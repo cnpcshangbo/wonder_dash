@@ -45,7 +45,7 @@ has the details.
 | 4 | What does infrared see? | Robot | Yes. We have one rough run |
 | 5 | Where to go next? Frontier exploration | Simulator, then robot | Yes for the simulator. On a real robot, earlier versions of our program did four full runs |
 | 6 | Two answers to "where am I?" Wheels and phone | Robot, phone | Yes with our recording. With your own phone: nobody has repeated it |
-| 7 | AprilTags: see an obstacle, recognise a place | Robot, phone | Obstacles: the program is ready, but hasn't seen a real picture. Recognising a place: planned |
+| 7 | AprilTags: see an obstacle, recognise a place | Robot, phone | Obstacles: the program is ready, but the only real pictures it has seen are one close-up clip. Recognising a place: planned |
 | 8 | Combine sensors, and know how sure you are | Recordings | Planned |
 | 9 | Learn to explore: reinforcement learning | Simulator | Idea |
 

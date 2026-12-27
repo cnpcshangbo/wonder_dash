@@ -8,7 +8,7 @@ documents link to them.** A file that still says `WONDER_DASH_PLACEHOLDER` hasn'
 | `banner.png` | Robot with phone, next to its map | 1600 × 500, under 500 kB | Done. Photo of 2026-12-25, map of 2026-12-26 |
 | `phone-mount.jpg` | The phone in its rubber bands | 800 × 500 | Done, 2026-12-25 |
 | `demo-fixed-camera.gif` | Robot with phone, driving and turning on command | 480 × 270, 8 to 12 s, under 5 MB | Done, 2026-12-25. To be replaced by a video of an exploration run |
-| `demo-phone-onboard.gif` | The view from the phone | 480 × 270, 8 to 12 s, under 5 MB | Planned. Nothing recorded yet; the file says so |
+| `demo-phone-onboard.gif` | The phone's view of a printed tag, close up | 480 × 360, 10 s, 2 MB | Done. To be replaced by the view during a run |
 | `demo-replay.gif` | The map growing, with both paths | 480 wide, 10 to 17 s, under 5 MB | Done, from the recording of the run at 19:28 on 2026-12-26 |
 | `map-run2.png` | Finished map of the run | 1280 × 1472 | Done, from the recording |
 | `architecture.svg` | Parts and connections, with planned ones marked | About 1200 wide | Done |
@@ -51,6 +51,8 @@ The present file shows a drive on command, not an exploration. For the video tha
 - Text description: "The robot exploring the floor, filmed by a fixed camera".
 
 ## Phone on the robot
+
+The present file shows tag 5 from close up and hardly moves. For the video that replaces it:
 
 - Source: the phone's own recording of a run. If there is none for the run of 2026-12-26, use
   a later run and write its date in the picture, not that of the other two.

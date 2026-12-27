@@ -26,16 +26,18 @@ teach and test odometry, mapping and exploration with the pair. There's nothing 
 
 | Dash with the phone | From the phone on the robot | Replay of an exploration run |
 |---|---|---|
-| ![Dash with a phone on its back drives a short way and turns half round](docs/assets/demo-fixed-camera.gif) | ![Planned: the view from the phone on the robot, not recorded yet](docs/assets/demo-phone-onboard.gif) | ![The map growing as the robot explores, with the paths from wheels and phone](docs/assets/demo-replay.gif) |
+| ![Dash with a phone on its back drives a short way and turns half round](docs/assets/demo-fixed-camera.gif) | ![A printed tag close up, seen by the phone on the robot](docs/assets/demo-phone-onboard.gif) | ![The map growing as the robot explores, with the paths from wheels and phone](docs/assets/demo-replay.gif) |
 
 The clip on the left is a real drive from 2026-12-25. Dash follows commands there, a short drive
-and half a turn; it isn't exploring. We haven't recorded the middle one yet. The one on the right
-isn't video: it's drawn from the recording of a run on 2026-12-26 at 19:28, when the robot picked
-its own way and always headed for the nearest edge of the area it hadn't covered. The orange line
-is where the phone thought it was. It's moved to the same start, but it stays in ARKit's own axes
-and isn't aligned with the robot's. We picked this run for the picture. In it, the two sets of
-axes happened to point almost the same way, which they usually don't. [Here are the
-numbers](docs/results-exploration.md#the-run-in-the-replay).
+and half a turn; it isn't exploring. The middle one is the phone's view of a printed
+[tag](docs/obstacles.md) from close up, and it hardly moves. Our tag finder reads the tag in every
+frame, but no real robot has steered by one yet. The one on the right isn't video: it's drawn from
+the recording of a run on 2026-12-26 at 19:28, when the robot picked its own way and always headed
+for the nearest edge of the area it hadn't covered. The orange line is where the phone thought it
+was. It's moved to the same start, but it stays in ARKit's own axes and isn't aligned with the
+robot's. We picked this run for the picture. In it, the two sets of axes happened to point almost
+the same way, which they usually don't.
+[Here are the numbers](docs/results-exploration.md#the-run-in-the-replay).
 
 ## What works today
 
@@ -45,7 +47,7 @@ numbers](docs/results-exploration.md#the-run-in-the-replay).
 | Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
 | Odometry | Works, with a wheel size that comes from a single measurement |
 | Frontier exploration | Four full runs of 90 s on the real robot, all with earlier versions. Two more were stopped early. A first run before these, which wasn't recorded, left its map by its own odometry. The replay above shows a later full run that isn't counted here. The version here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
-| Seeing obstacles with the phone's camera | Only simulated, and tried on drawn pictures. Every obstacle needs a [printed tag](docs/obstacles.md). One without a tag goes unseen, except by infrared at the last few centimetres |
+| Seeing obstacles with the phone's camera | Only simulated. The tag finder has read drawn pictures and one real clip, a close-up. Every obstacle needs a [printed tag](docs/obstacles.md). One without a tag goes unseen, except by infrared at the last few centimetres |
 | Phone pose from ARKit | Recorded and drawn, then compared with the odometry afterwards. It isn't fused. It helps to steer only around tagged obstacles, so only in simulation |
 | Loop closure with AprilTags | Planned |
 | Sensor fusion, bundle adjustment, 3D map | Planned |

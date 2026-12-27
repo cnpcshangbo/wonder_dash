@@ -1,8 +1,9 @@
 # Seeing obstacles
 
-**Status: the software works with drawn pictures and a simulated robot. No real picture has been
-searched, and no real robot has avoided anything with it.** The robot's infrared sensors have been
-tried in six recorded runs, and they are not enough.
+**Status: the software works with drawn pictures and a simulated robot. It also reads the tag in
+the one real clip we have, a [close-up](assets/demo-phone-onboard.gif) that hardly moves. No
+distance has been checked, and no real robot has avoided anything with it.** The robot's infrared
+sensors have been tried in six recorded runs, and they are not enough.
 
 ## Three sensors, three jobs
 
