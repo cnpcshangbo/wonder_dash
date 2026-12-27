@@ -26,18 +26,18 @@ teach and test odometry, mapping and exploration with the pair. There's nothing 
 
 | Dash with the phone | From the phone on the robot | Replay of an exploration run |
 |---|---|---|
-| ![Dash with a phone on its back drives a short way and turns half round](docs/assets/demo-fixed-camera.gif) | ![A printed tag close up, seen by the phone on the robot](docs/assets/demo-phone-onboard.gif) | ![The map growing as the robot explores, with the paths from wheels and phone](docs/assets/demo-replay.gif) |
+| ![Dash with a phone on its back drives a short way and turns half round](docs/assets/demo-fixed-camera.gif) | ![A printed tag close up, seen by the phone on the standing robot](docs/assets/demo-phone-onboard.gif) | ![The map growing as the robot explores, with the paths from wheels and phone](docs/assets/demo-replay.gif) |
 
 The clip on the left is a real drive from 2026-12-25. Dash follows commands there, a short drive
 and half a turn; it isn't exploring. The middle one is the phone's view of a printed
-[tag](docs/obstacles.md) from close up, and it hardly moves. Our tag finder reads the tag in every
-frame, but no real robot has steered by one yet. The one on the right isn't video: it's drawn from
-the recording of a run on 2026-12-26 at 19:28, when the robot picked its own way and always headed
-for the nearest edge of the area it hadn't covered. The orange line is where the phone thought it
-was. It's moved to the same start, but it stays in ARKit's own axes and isn't aligned with the
-robot's. We picked this run for the picture. In it, the two sets of axes happened to point almost
-the same way, which they usually don't.
-[Here are the numbers](docs/results-exploration.md#the-run-in-the-replay).
+[tag](docs/obstacles.md) from close up. Dash stands still there, and the clip runs at about six
+times real speed. Our tag finder reads the tag in every frame, but we haven't had a real robot
+steer by one yet. The one on the right isn't video: it's drawn from the recording of a run on
+2026-12-26 at 19:28, when the robot picked its own way and always headed for the nearest edge of
+the area it hadn't covered. The orange line is where the phone thought it was. It's moved to the
+same start, but it stays in ARKit's own axes and isn't aligned with the robot's. We picked this
+run for the picture. In it, the two sets of axes happened to point almost the same way, which they
+usually don't. [Here are the numbers](docs/results-exploration.md#the-run-in-the-replay).
 
 ## What works today
 

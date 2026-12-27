@@ -52,7 +52,9 @@ The present file shows a drive on command, not an exploration. For the video tha
 
 ## Phone on the robot
 
-The present file shows tag 5 from close up and hardly moves. For the video that replaces it:
+The present file shows tag 5 from close up, at about six times real speed, while the robot stands
+still. The video it comes from has a file date of 2026-12-26 and belongs to no recorded run. For the
+video that replaces it:
 
 - Source: the phone's own recording of a run. If there is none for the run of 2026-12-26, use
   a later run and write its date in the picture, not that of the other two.

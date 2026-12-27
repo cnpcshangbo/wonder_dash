@@ -9,7 +9,7 @@ Nothing has to be built. Dash comes assembled, and the phone is held on with rub
 | Phone | iPhone 13, which has no LiDAR | Phone pose, camera |
 | Rubber bands | | Holding the phone |
 | Tape measure, painter's tape | | Every experiment that claims a distance |
-| Printed AprilTags | Number 5 of the family 36h11, tried in one close-up clip | [Seeing obstacles](obstacles.md), so far only simulated; loop closure, planned |
+| Printed AprilTags | Family 36h11, meant to be 80 mm wide; nobody has measured the prints. Number 5 tried in one close-up clip | [Seeing obstacles](obstacles.md), so far only simulated; loop closure, planned |
 
 Dash measures its wheels, heading, rotation rate, acceleration, reflected infrared (two sensors
 in front, one behind), buttons and head angles. It has no camera and no range sensor beyond
