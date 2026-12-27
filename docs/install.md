@@ -1,3 +1,7 @@
+---
+title: Install
+---
+
 # Install
 
 Needs ROS 2 Jazzy on Ubuntu 24.04. Lyrical and Rolling on Ubuntu 26.04 pass the same tests
@@ -69,3 +73,26 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 ```
 
 Otherwise give each robot its own number, for example `export ROS_DOMAIN_ID=7`.
+
+## In a Distrobox
+
+On another Linux distribution, [distrobox.ini](https://github.com/cnpcshangbo/wonder_dash/blob/main/distrobox.ini) makes a Jazzy box that shares your
+home directory, so a clone under it works inside the box at the same path. It needs
+[Distrobox](https://distrobox.it/) and Podman on the host (Docker is untested). From the root of
+the clone:
+
+```bash
+distrobox assemble create
+distrobox enter wonder-dash-jazzy -- bash docker/test.sh
+```
+
+Tested on Fedora 42. Inside the box, bleak can reach the host's Bluetooth service and connect to
+a real Dash; run `source /opt/ros/jazzy/setup.bash` before using `ros2` there.
+
+## Tested with
+
+| | |
+|---|---|
+| ROS 2 Jazzy, Python 3.12, bleak 0.21.1 | All tests except those for finding tags, which need OpenCV |
+| ROS 2 Lyrical and Rolling, Python 3.14, bleak 2.1.1 | The same |
+| Python 3.12 and 3.13, no ROS, with OpenCV | The parts that need no ROS, and the tests for finding tags |

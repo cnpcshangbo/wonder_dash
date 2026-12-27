@@ -1,3 +1,7 @@
+---
+title: Experiments
+---
+
 # Experiments
 
 Six experiments for a robotics course or a first research project. Each has a question, a
@@ -29,9 +33,9 @@ For each run keep: date, what changed, prediction, floor and its measurements, t
 and settings, the recording, the tape readings with the person who took them, and why the run
 ended.
 
-Without a robot, start the simulated one as in the [Quickstart](../README.md#quickstart). It has
+Without a robot, start the simulated one as in the [Quickstart](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#quickstart). It has
 an empty floor, no wheel slip and no phone, so it is good for testing programs and useless for
-measuring accuracy. Or work on [our recorded run](../data/frontier-run2/README.md): experiments 1,
+measuring accuracy. Or work on [our recorded run](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md): experiments 1,
 3 and 4 can be analysed with it.
 
 ## 1. Odometry calibration
@@ -82,7 +86,7 @@ path of 2.2 m with about five full turns:
 | None: the robot's own heading instead | 0.9 cm away |
 
 The formula is in [Results](results-exploration.md#how-the-numbers-were-worked-out), the ticks are
-in [data/frontier-run2](../data/frontier-run2/README.md). Find the track width that fits best,
+in [data/frontier-run2](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md). Find the track width that fits best,
 then ask whether the fit makes it true.
 
 ## 2. Infrared and obstacles
@@ -93,8 +97,7 @@ Predict, for each surface, the distance at which the sensor first notices it.
 
 Put the obstacle upright, start with the robot touching it, and back away slowly while
 recording `/dash/odom`, `/dash/range/front_left`, `/dash/range/front_right` and
-`/dash/range/rear`. The procedure and our first numbers are in the [hardware
-checklist](hardware_checklist.md#calibrating-the-infrared-sensors).
+`/dash/range/rear`. The procedure and our first numbers are in the [hardware checklist](hardware_checklist.md#calibrating-the-infrared-sensors).
 
 Plot the raw value against distance for every surface. Light spreads out, so try
 *value = k ÷ distance²*. With one obstacle we found k between 4500 and 5300, with the distance in
@@ -132,15 +135,14 @@ repeat until the time is up:
     turn towards the goal; drive when it is less than about 30 degrees off
 ```
 
-Our program is in [exploration/](../exploration/README.md). It is plain Python, not a ROS 2 node,
+Our program is in [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md). It is plain Python, not a ROS 2 node,
 and runs without a robot:
 
 ```bash
 python3 exploration/explorer.py --floor 1.8 --fake
 ```
 
-> [!IMPORTANT]
-> **This version of the program has not driven a real robot.** The real runs used earlier ones.
+> **Important.** **This version of the program has not driven a real robot.** The real runs used earlier ones.
 > The tests show the same decisions and commands for the same sensor data, and nothing more.
 
 The method is also short enough to write yourself: read `/dash/odom`, publish `/dash/cmd_vel` at
@@ -167,7 +169,7 @@ Three things to work out:
 - Coverage over time, not only at the end.
 - Where the time went: turning on the spot, or driving.
 
-[`tools/analyze_exploration.py`](../tools/analyze_exploration.py) works all of this out and draws
+[`tools/analyze_exploration.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/tools/analyze_exploration.py) works all of this out and draws
 the map. For a recording of our program:
 
 ```bash
@@ -234,14 +236,14 @@ For the analysis:
 What counts as a result: the distance on data not used for fitting, plus tape readings for at least
 five runs.
 
-We have one run without tape, [with its data](../data/frontier-run2/README.md): median
+We have one run without tape, [with its data](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md): median
 2.0 and 4.2 cm, at most 7.4 cm. Five later runs look alike. In an earlier 0.25 m square the phone
 missed about 0.4 m of motion without any warning. So agreement in one run isn't a promise for the
 next. We can't say that either sensor is better.
 
 To go further, take the angle from only the first 20 seconds with driving in them. How much worse
 does the rest get? A robot that wants to use the phone while driving has no more than that.
-[`phone_map.py`](../exploration/phone_map.py) does it with one reading after the other, and
+[`phone_map.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py) does it with one reading after the other, and
 [Seeing obstacles](obstacles.md#how-a-tag-gets-onto-the-robots-map) shows how well.
 
 ## 5. Obstacles with the phone's camera
@@ -254,8 +256,7 @@ at 0.4 rad/s.
 
 What to do:
 
-1. Print two tags, glue them upright on boxes and describe them in `tags.json`: [Seeing
-   obstacles](obstacles.md#try-it).
+1. Print two tags, glue them upright on boxes and describe them in `tags.json`: [Seeing obstacles](obstacles.md#try-it).
 2. Robot and phone stand still, a tag straight ahead at 0.3, 0.5, 1, 2 and 3 m. Record ten seconds
    each with `imuninn record`.
 3. The same at 0.5, 1 and 2 m while the robot turns on the spot.
@@ -280,14 +281,13 @@ Planned. Nothing has been measured yet.
 When the robot sees a printed marker again, it knows that it has been here before.
 Does that knowledge make its path more accurate, measured with a tape?
 
-The full design, with stages, test and reasons why it may fail, is in [AprilTag loop
-closure](apriltag-loop-closure.md). Its first stage needs only paper, tape and recordings, so a
+The full design, with stages, test and reasons why it may fail, is in [AprilTag loop closure](apriltag-loop-closure.md). Its first stage needs only paper, tape and recordings, so a
 class could do it before any of the software exists.
 
 ## If you repeat one of these
 
 Results from a second robot are worth more to this project than more runs on ours, also when they
-contradict us. [Contributing](../CONTRIBUTING.md) says how to report them.
+contradict us. [Contributing](https://github.com/cnpcshangbo/wonder_dash/blob/main/CONTRIBUTING.md) says how to report them.
 
 ## References
 

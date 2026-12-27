@@ -38,4 +38,4 @@ They come from the same day, from logs of a test script and one video:
 | `coast_time` | 0.1 s | Turns went on for 3 to 5° after the stop. Checked with the simulated robot only |
 | Infrared distance | Formula from WonderPy | Not calibrated, see B11 |
 
-More in [protocol.md](../wonder_dash_driver/doc/protocol.md).
+More in [protocol.md](https://github.com/cnpcshangbo/wonder_dash/blob/main/wonder_dash_driver/doc/protocol.md).

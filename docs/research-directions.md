@@ -11,7 +11,7 @@ exists, what is missing, and a first test that could also fail.
 
 | | |
 |---|---|
-| Done | Driver for one robot. Six recorded [exploration runs](results-exploration.md), four of them over the full 90 s, with the phone's position recorded beside them. The [data of one](../data/frontier-run2/README.md) is published |
+| Done | Driver for one robot. Six recorded [exploration runs](results-exploration.md), four of them over the full 90 s, with the phone's position recorded beside them. The [data of one](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md) is published |
 | Only simulated | An exploration rule that counts the time to turn. [Obstacles with printed tags](obstacles.md), seen by the phone |
 | Planned | AprilTag loop closure, sensor fusion |
 | Not started | Learned exploration, any study with students, a second robot |
@@ -41,7 +41,7 @@ that turns slowly?
 
 - Have: four real runs of 90 s with the nearest-frontier rule: 74 to 77% of the time went into
   turning. In simulation, on a floor of 1.8 m, counting the turn covered 389 cells instead of 216
-  (medians of 80 runs each). Both rules are in [exploration/](../exploration/README.md).
+  (medians of 80 runs each). Both rules are in [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md).
 - Missing: the same on the real robot, several floors, obstacles.
 - First test: both rules, at least five runs each in mixed order, prediction written before.
 - Risk: real floors end the paths that look good on an empty one.
@@ -88,7 +88,7 @@ Status: idea, with seven recordings.
 A phone held by rubber bands sits a little differently each time, and its axes point
 elsewhere in each run. How well can a robot find both by itself, from its first metre of driving?
 
-- Have: six runs and a [program](../exploration/phone_map.py) that finds both while driving.
+- Have: six runs and a [program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py) that finds both while driving.
   With what it knew after 30 s, phone and wheels stayed 1 to 5 cm apart in the rest of each run
   (median), at most 11 cm. In our first run the angle was 184.6° after 10 to 45 s and 180.1° after
   45 to 90 s.

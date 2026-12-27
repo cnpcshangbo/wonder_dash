@@ -1,3 +1,7 @@
+---
+title: Safety
+---
+
 # Safety
 
 ## When the robot stops by itself
@@ -48,7 +52,7 @@ by eye. Hold it by the body and keep fingers off the wheels.
 ## When a program chooses the way
 
 Remote control has a person watching every move. A program that explores doesn't, so it needs
-more. This goes for [our exploration program](../exploration/README.md) too:
+more. This goes for [our exploration program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) too:
 
 - Close off the floor with walls, furniture or boards. A software limit can't stop the
   robot while Bluetooth is down. In our exploration run the limit even lay beyond the walls of a

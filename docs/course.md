@@ -1,3 +1,7 @@
+---
+title: Course
+---
+
 # A robotics course without building a robot
 
 A route through mobile robotics that spends its time on algorithms and experiments, not on
@@ -55,7 +59,7 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
 
 ### 1. Talk to a robot
 
-- Do: Start the simulated robot with the [Quickstart](../README.md#quickstart). List its
+- Do: Start the simulated robot with the [Quickstart](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#quickstart). List its
   topics, watch `odom` and send it 0.5 m forward. Then write a program that drives a square with
   the two actions.
 - Hand in: the program, and a plot of the path from `odom`.
@@ -90,7 +94,7 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
 
 - Do: Keep a grid of 5 cm cells: unknown, free or occupied. Pick the nearest free cell that
   touches the unknown, drive there, repeat. Start in the simulator, where the floor is empty.
-  [Our program](../exploration/README.md) is there to compare with, or to start from.
+  [Our program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) is there to compare with, or to start from.
 - Hand in: the map, the cells covered in 90 s, and how that time divides into driving and
   turning.
 - Compare: in our runs the robot spent three quarters of the time turning on the spot, because
@@ -100,18 +104,17 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
 ### 6. Two answers to "where am I?"
 
 - Do: Drive with the phone on and record both paths, or take
-  [our recording](../data/frontier-run2/README.md). The paths have different axes: find the angle
+  [our recording](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md). The paths have different axes: find the angle
   between them from one half of the run, and test it on the other half.
 - Hand in: the distance between the paths over time, on the half that wasn't used for fitting.
 - Think about: if they agree, are they right? What would a tape measure add?
 
 ### 7 to 9. Not ready
 
-The first half of module 7 can be tried with paper, tape and a phone: [Seeing
-obstacles](obstacles.md). The rest is planned: [AprilTag loop closure](apriltag-loop-closure.md)
+The first half of module 7 can be tried with paper, tape and a phone: [Seeing obstacles](obstacles.md). The rest is planned: [AprilTag loop closure](apriltag-loop-closure.md)
 and [research directions](research-directions.md). For reinforcement learning there is one useful
 piece already: the simulated robot in `fake.py` works without ROS and can run faster than real
-time. `simulate.py` in [exploration/](../exploration/README.md) adds walls and boxes. An
+time. `simulate.py` in [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) adds walls and boxes. An
 environment for training still has to be written.
 
 ## Grade the evidence, not the robot

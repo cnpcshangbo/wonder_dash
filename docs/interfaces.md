@@ -33,7 +33,14 @@ Names are relative to the launch namespace, `dash` by default.
 
 One goal runs at a time. Any `cmd_vel` message takes over and aborts it.
 
+```bash
+ros2 action send_goal /dash/turn wonder_dash_msgs/action/Turn "{angle: 1.57}"
+ros2 service call /dash/set_light wonder_dash_msgs/srv/SetLight "{light: neck, color: {r: 1.0}}"
+ros2 service call /dash/play_sound wonder_dash_msgs/srv/PlaySound "{sound: hi}"
+ros2 service call /dash/e_stop std_srvs/srv/SetBool "{data: true}"
+```
+
 ## Settings
 
-They are in [dash.yaml](../wonder_dash_bringup/config/dash.yaml); pass your own file with
+They are in [dash.yaml](https://github.com/cnpcshangbo/wonder_dash/blob/main/wonder_dash_bringup/config/dash.yaml); pass your own file with
 `params_file:=`. `ros2 param describe /dash/dash_driver <name>` explains each one.

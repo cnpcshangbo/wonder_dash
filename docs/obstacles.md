@@ -1,10 +1,11 @@
 # Seeing obstacles
 
-**Status: the software works with drawn pictures and a simulated robot. It also reads the tag in
-the one real clip we have searched, a [close-up](assets/demo-phone-onboard.gif) from a standing
-robot. No distance has been checked, and no real robot has avoided anything with it.** The robot's
-infrared sensors have been tried in six recorded runs and the two in the demo, and they are not
+**Status: the software works with drawn pictures and a simulated robot. It also reads the tag in every frame of
+the one real clip we have searched, a close-up from a standing robot; the clip plays at about six times real speed. No distance has been checked, and no real robot has avoided anything with it.** The robot's
+infrared sensors have been tried in six recorded runs and the two demo videos, and they are not
 enough.
+
+![A printed tag close up, seen by the phone on the standing robot](assets/demo-phone-onboard.gif)
 
 ## Three sensors, three jobs
 
@@ -31,8 +32,7 @@ down where they stood. By our rough calibration 30 means about 12 cm, and the ro
 been that close to one. The sensors did work: the rear one went up to 255 in one of these runs.
 
 On 2026-12-27, with the limit at 30, infrared did mark something: the foot of a stand. It didn't
-help much. Dash backed away by 1 to 2 cm, turned beside the stand and got caught. The first
-[video](../README.md#demo) shows it.
+help much. Dash backed away by 1 to 2 cm, turned beside the stand and got caught. The demo [video](results-exploration.md#the-run-in-the-demo) shows it.
 
 Either way the conclusion is the same. A sensor that must be within a hand's width of a light
 surface can't be what a robot plans with. [Experiment 2](experiments.md#2-infrared-and-obstacles)
@@ -189,5 +189,4 @@ see feet, pets or stairs.
 - Find anything without a tag. That needs depth from the camera or a depth sensor.
 - Tell where a bump came from. So no obstacle is marked for it, and the run ends.
 - Notice an obstacle that is moved away. The circle stays.
-- Correct the robot's position. Seeing the same tag again could do that: [AprilTag loop
-  closure](apriltag-loop-closure.md), which is still a plan. This isn't SLAM.
+- Correct the robot's position. Seeing the same tag again could do that: [AprilTag loop closure](apriltag-loop-closure.md), which is still a plan. This isn't SLAM.

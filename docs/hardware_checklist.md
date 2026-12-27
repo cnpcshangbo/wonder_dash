@@ -36,7 +36,7 @@ connection drives again as soon as it is back.
 | A5 | `python3 tools/dash_probe.py lifted --go` | Held up, wheels free | Whether it refuses to drive while held | To do |
 
 Stop if one fails. The results so far are in
-[protocol.md](../wonder_dash_driver/doc/protocol.md) under "Checked on a robot".
+[protocol.md](https://github.com/cnpcshangbo/wonder_dash/blob/main/wonder_dash_driver/doc/protocol.md) under "Checked on a robot".
 
 For every move the script reports `moved`, `start_delay_s`, `stop_delay_s`,
 `longest_gap_s` and `slowest_write_s`. Send the log and stop testing if

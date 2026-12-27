@@ -2,8 +2,7 @@
 
 One Dash, one iPhone 13 held on by rubber bands, 90 seconds. The robot chose its own way with
 frontier exploration and steered by its own odometry. **No tape measure.** The phone's pose was
-recorded and not used. This page is about the first recorded run, whose data is published. [Five
-later runs](#five-more-runs) used the same way of choosing goals.
+recorded and not used. This page is about the first recorded run, whose data is published. [Five later runs](#five-more-runs) used the same way of choosing goals.
 
 ![Covered cells, goals, and the paths by odometry and phone](assets/map-run2.png)
 
@@ -48,7 +47,7 @@ the first time, because the first run wasn't recorded.
 The robot covers little because it mostly turns: the nearest goal is often behind it. An improved
 rule is [ready but only simulated](experiments.md#3-frontier-exploration).
 
-The run used an earlier version of the program in [exploration/](../exploration/README.md), with
+The run used an earlier version of the program in [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md), with
 an older copy of the driver. The present version makes the same 1,782 decisions from the same
 sensor data. It hasn't driven a real robot.
 
@@ -119,8 +118,7 @@ These recordings are not published.
 - Something turned the robot in run 6. Its heading ran 23° ahead of its wheels within half a
   second, the phone saw the same, and the rear infrared sensor was at its maximum just before. The
   robot did *not* report a bump. The program noticed by comparing heading and wheels, and stopped.
-- Obstacles were neither marked nor avoided, although there were some on the floor. [Seeing
-  obstacles](obstacles.md) explains what follows from that.
+- Obstacles were neither marked nor avoided, although there were some on the floor. [Seeing obstacles](obstacles.md) explains what follows from that.
 
 ## The run in the replay
 
@@ -152,7 +150,9 @@ obstacles on the floor.
 
 ## The run in the demo
 
-The first video in the [README](../README.md#demo) shows a run from 2026-12-27. It isn't counted
+![Dash exploring a floor by itself, filmed by a fixed camera, next to its growing map](assets/demo-exploration.gif)
+
+The video above, also in the [README](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#demo), plays at 8 times real speed and 2 times for the end. The map and the yellow line come from the robot's own odometry alone; the blue line is the path the phone measured, turned to fit and not used for steering. It shows a run from 2026-12-27. It isn't counted
 in the six runs above or anywhere else in these documents, and its recording isn't published. The
 floor was filmed by a fixed camera, and the map beside it was drawn afterwards from the recording.
 Both were lined up by the motion of the wheels.
@@ -173,7 +173,9 @@ backs away from 100, so it reacts later. It hasn't driven a real robot.
 
 ## The run in three views
 
-The second video in the [README](../README.md#demo) shows an earlier run of the same day. It isn't
+![Dash exploring in three views: a fixed camera, the phone on the robot, and the growing map](assets/demo-three-views.gif)
+
+The video above, also linked from the [README](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#demo), plays at 4 times real speed and shows an earlier run of the same day. It isn't
 counted anywhere else either, and its recording isn't published. The video stops after 64 seconds,
 because the fixed camera was moved later in the run. The table is about all of it.
 
@@ -201,7 +203,7 @@ The one in this repository would have ended the run there.
 
 ## How the numbers were worked out
 
-From the recording in [data/frontier-run2](../data/frontier-run2/README.md). Check them yourself;
+From the recording in [data/frontier-run2](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md). Check them yourself;
 it needs nothing but Python:
 
 ```bash

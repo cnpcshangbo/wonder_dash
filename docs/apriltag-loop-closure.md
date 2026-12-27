@@ -87,7 +87,7 @@ You can find where the camera sits without a ruler, from the phone's own positio
 - Driving straight shows the angle between the direction of travel and the direction in which
   the camera points, its yaw.
 
-[`phone_map.py`](../exploration/phone_map.py) finds both while the robot explores, together with
+[`phone_map.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py) finds both while the robot explores, together with
 the angle between the phone's world and the robot's map: one least-squares fit over all readings
 so far. In six recorded runs the phone sat within 2 cm of the turning point, and its camera
 pointed between 0.5° to the right and 4.4° to the left. Ignoring 4.4° would put a tag at 1 m
@@ -106,7 +106,7 @@ Dash driver ──► /dash/odom ───────────────�
                                                                                           map → odom
 ```
 
-- Detector: [`tags.py`](../exploration/tags.py) finds tags with OpenCV, without ROS, in
+- Detector: [`tags.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/tags.py) finds tags with OpenCV, without ROS, in
   recordings and live. It is enough for stages 1 to 3. For ROS 2 there is
   [apriltag_ros](https://github.com/christianrauch/apriltag_ros). It wants an undistorted picture
   (`image_rect`) with `camera_info`, and publishes `detections` and transforms.

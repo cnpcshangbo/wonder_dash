@@ -100,8 +100,7 @@ Afterwards they can align two paths, and explain why agreement isn't accuracy.
 camera can be computed from one picture. Students learn how a camera turns metres into pixels, why
 size and distance matter, and why motion blur decides when a robot can see. They also meet a
 question that is easy to skip: does an empty map mean that nothing is there, or that nobody
-looked? The program for [seeing obstacles](obstacles.md) and the first stage of the [design for
-loop closure](apriltag-loop-closure.md) can be tried with paper and tape today.
+looked? The program for [seeing obstacles](obstacles.md) and the first stage of the [design for loop closure](apriltag-loop-closure.md) can be tried with paper and tape today.
 
 ## Sensor fusion
 
@@ -150,7 +149,7 @@ its wheels never slip.
 | Obstacles with tags | Pictures, sightings, tape readings | Camera geometry, share found against distance |
 | Loop closure (planned) | Tag sightings, tape crosses | Least squares, outliers |
 
-One real recording is here: [the exploration run](../data/frontier-run2/README.md), 90 seconds of
+One real recording is here: [the exploration run](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md), 90 seconds of
 wheels, phone positions and goals. Before sharing a recording, look at it: video from the
 phone shows rooms and people, and logs can hold network and Bluetooth addresses. In a class,
 collect no names and no faces, and ask permission before filming.
