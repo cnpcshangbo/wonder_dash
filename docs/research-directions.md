@@ -11,8 +11,8 @@ exists, what is missing, and a first test that could also fail.
 
 | | |
 |---|---|
-| Done | Driver for one robot. Six recorded [exploration runs](results-exploration.md), four of them over the full 90 s, with the phone's position recorded beside them. The [data of one](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md) is published |
-| Only simulated | An exploration rule that counts the time to turn. [Obstacles with printed tags](obstacles.md), seen by the phone |
+| Done | Driver for one robot. Six recorded [exploration runs](results-exploration.md), four of them over the full 90 s, with the phone's position recorded beside them. The [data of one](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md) is published. Later runs of up to 300 s, the longest with printed tags found while driving |
+| Only simulated | The rule `soonest`, which counts the time to turn. Steering around [obstacles with printed tags](obstacles.md) |
 | Planned | AprilTag loop closure, sensor fusion |
 | Not started | Learned exploration, any study with students, a second robot |
 
@@ -41,14 +41,17 @@ that turns slowly?
 
 - Have: four real runs of 90 s with the nearest-frontier rule: 74 to 77% of the time went into
   turning. In simulation, on a floor of 1.8 m, counting the turn covered 389 cells instead of 216
-  (medians of 80 runs each). Both rules are in [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md).
-- Missing: the same on the real robot, several floors, obstacles.
+  (medians of 80 runs each). Both rules are in
+  [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md).
+- Also: [one real run](results-exploration.md#two-runs-in-the-evening) of 79 s with a third rule
+  that counts the turn, too. It spent 36% of the time turning, but on a larger floor setting.
+- Missing: runs of both rules on the real robot under equal conditions, several floors, obstacles.
 - First test: both rules, at least five runs each in mixed order, prediction written before.
 - Risk: real floors end the paths that look good on an empty one.
 - Careful: costs that include turning are an obvious idea and probably well studied. The
   contribution would be a careful measurement, not the rule.
 
-Status: next real run. Start: Yamauchi, 1997.
+Status: one real run, no comparison yet. Start: Yamauchi, 1997.
 
 ## 2. When should a robot go back?
 
@@ -57,7 +60,8 @@ it worth it?
 
 - Have: a [design](apriltag-loop-closure.md), and one observation: exploring for new floor
   only, the robot came back to an earlier place twice in four runs of 90 s, by chance.
-- Missing: tags, detection, correction, ground truth. That is most of it.
+- Also: tags found from the driving robot, by a newer version of the program than the one here.
+- Missing: recognising a place, correction, ground truth. That is most of it.
 - First test: on the same floor and for the same time, "never go back" against "go back after
   a fixed distance". Measure the true error at tape crosses *and* the covered area.
 - Risk: the robot's own heading may be so good over short paths that there is
@@ -88,10 +92,11 @@ Status: idea, with seven recordings.
 A phone held by rubber bands sits a little differently each time, and its axes point
 elsewhere in each run. How well can a robot find both by itself, from its first metre of driving?
 
-- Have: six runs and a [program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py) that finds both while driving.
-  With what it knew after 30 s, phone and wheels stayed 1 to 5 cm apart in the rest of each run
-  (median), at most 11 cm. In our first run the angle was 184.6° after 10 to 45 s and 180.1° after
-  45 to 90 s.
+- Have: six runs and a
+  [program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py) that
+  finds both while driving. With what it knew after 30 s, phone and wheels stayed 1 to 5 cm apart
+  in the rest of each run (median), at most 11 cm. In our first run the angle was 184.6° after 10
+  to 45 s and 180.1° after 45 to 90 s.
 - Missing: the true angle, repeated mountings.
 - First test: ten mountings, each measured with a ruler and a square as well.
 - Risk: the phone slips during the run. Then there's no single right answer.

@@ -6,9 +6,11 @@ repository without ROS.
 
 > [!WARNING]
 > **This version has not driven a real robot.** The runs of 2026-12-26 used earlier versions with
-> an older copy of the driver, and so did the two in the [demo](../README.md#demo). Tests show that
-> this one makes the same decisions from the sensor data of the published run and sends the same
-> commands. They don't show how a real robot reacts to it.
+> an older copy of the driver, and so did the ones in the
+> [videos](../docs/results-exploration.md#the-run-in-the-demo). [Two later
+> runs](../docs/results-exploration.md#two-runs-in-the-evening) used newer versions, which aren't
+> here yet. Tests show that this one makes the same decisions from the sensor data of the
+> published run and sends the same commands. They don't show how a real robot reacts to it.
 
 ## Try it without a robot
 
@@ -77,7 +79,7 @@ The phone needs the Python package of [iMuninn](https://github.com/Bardreamaster
 
 | Rule | Takes the frontier cell that is | Tried on |
 |---|---|---|
-| `nearest` | Nearest | Six real runs, with earlier versions: [Results](../docs/results-exploration.md) |
+| `nearest` | Nearest | Real runs, with other versions: [Results](../docs/results-exploration.md) |
 | `soonest` | Reached soonest, turning included | Simulation only |
 
 The robot turns slowly, so the nearest goal, when it lies behind, can take longer than a farther

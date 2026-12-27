@@ -45,12 +45,13 @@ program drove here, not the one in this repository.
 
 | | State |
 |---|---|
-| Drive, sensors, lights and sounds through ROS 2 | Works. An older version drove one real Dash on 2026-12-25; the present one has only run with the simulated robot |
+| Drive, sensors, lights and sounds through ROS 2 | Works. An older version drove one real Dash on 2026-12-25; the present ROS 2 node has only run with the simulated robot. Its Bluetooth part drove the real one for 300 s and 79 s on 2026-12-27, but inside the exploration program and without ROS. We've since changed how that part handles a reconnect |
 | Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
 | Odometry | Works, with a wheel size that comes from a single measurement |
-| Frontier exploration | Real runs with earlier versions; the version here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
-| Seeing obstacles with the phone's camera | Only simulated. Every obstacle needs a [printed tag](docs/obstacles.md); one without a tag goes unseen, except by infrared at the last few centimetres |
-| Phone pose from ARKit | Recorded and compared with the odometry afterwards. It isn't fused |
+| Frontier exploration | Real runs of up to [300 s](docs/results-exploration.md#two-runs-in-the-evening), all with other versions; the one here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
+| Finding printed tags with the phone's camera | Worked in a real run, with a newer version than the one here: six [tags](docs/obstacles.md) found while Dash drove, from up to 2.7 m away. Nobody has measured yet whether their places on the map are right |
+| Steering around obstacles | Only simulated. Every obstacle needs a printed tag on each side; one without a tag goes unseen, except by infrared at the last few centimetres, and not always then |
+| Phone pose from ARKit | Recorded, compared with the odometry afterwards, and used to put tags on the map. It isn't fused |
 | Loop closure, sensor fusion, 3D map | Planned |
 
 **So this is not a SLAM system yet.** The map rests on odometry alone, and nothing corrects its

@@ -2,7 +2,8 @@
 
 One Dash, one iPhone 13 held on by rubber bands, 90 seconds. The robot chose its own way with
 frontier exploration and steered by its own odometry. **No tape measure.** The phone's pose was
-recorded and not used. This page is about the first recorded run, whose data is published. [Five later runs](#five-more-runs) used the same way of choosing goals.
+recorded and not used. This page is about the first recorded run, whose data is published. [Five
+later runs](#five-more-runs) used the same way of choosing goals.
 
 ![Covered cells, goals, and the paths by odometry and phone](assets/map-run2.png)
 
@@ -47,7 +48,8 @@ the first time, because the first run wasn't recorded.
 The robot covers little because it mostly turns: the nearest goal is often behind it. An improved
 rule is [ready but only simulated](experiments.md#3-frontier-exploration).
 
-The run used an earlier version of the program in [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md), with
+The run used an earlier version of the program in
+[exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md), with
 an older copy of the driver. The present version makes the same 1,782 decisions from the same
 sensor data. It hasn't driven a real robot.
 
@@ -118,7 +120,8 @@ These recordings are not published.
 - Something turned the robot in run 6. Its heading ran 23° ahead of its wheels within half a
   second, the phone saw the same, and the rear infrared sensor was at its maximum just before. The
   robot did *not* report a bump. The program noticed by comparing heading and wheels, and stopped.
-- Obstacles were neither marked nor avoided, although there were some on the floor. [Seeing obstacles](obstacles.md) explains what follows from that.
+- Obstacles were neither marked nor avoided, although there were some on the floor. [Seeing
+  obstacles](obstacles.md) explains what follows from that.
 
 ## The run in the replay
 
@@ -152,10 +155,13 @@ obstacles on the floor.
 
 ![Dash exploring a floor by itself, filmed by a fixed camera, next to its growing map](assets/demo-exploration.gif)
 
-The video above, also in the [README](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#demo), plays at 8 times real speed and 2 times for the end. The map and the yellow line come from the robot's own odometry alone; the blue line is the path the phone measured, turned to fit and not used for steering. It shows a run from 2026-12-27. It isn't counted
-in the six runs above or anywhere else in these documents, and its recording isn't published. The
-floor was filmed by a fixed camera, and the map beside it was drawn afterwards from the recording.
-Both were lined up by the motion of the wheels.
+The video above, also in the
+[README](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#demo), plays at 8 times
+real speed and 2 times for the end. The map and the yellow line come from the robot's own odometry
+alone; the blue line is the path the phone measured, turned to fit and not used for steering. It
+shows a run from 2026-12-27. It isn't counted in the six runs above or anywhere else in these
+documents, and its recording isn't published. The floor was filmed by a fixed camera, and the map
+beside it was drawn afterwards from the recording. Both were lined up by the motion of the wheels.
 
 | What | Result |
 |---|---|
@@ -175,9 +181,11 @@ backs away from 100, so it reacts later. It hasn't driven a real robot.
 
 ![Dash exploring in three views: a fixed camera, the phone on the robot, and the growing map](assets/demo-three-views.gif)
 
-The video above, also linked from the [README](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#demo), plays at 4 times real speed and shows an earlier run of the same day. It isn't
-counted anywhere else either, and its recording isn't published. The video stops after 64 seconds,
-because the fixed camera was moved later in the run. The table is about all of it.
+The video above, also linked from the
+[README](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#demo), plays at 4 times
+real speed and shows an earlier run of the same day. It isn't counted anywhere else either, and
+its recording isn't published. The video stops after 64 seconds, because the fixed camera was
+moved later in the run. The table is about all of it.
 
 | What | Result |
 |---|---|
@@ -194,6 +202,40 @@ video shows it on open floor at that moment, with nothing beside it, so we take 
 report. This older version of the program stopped only for reports longer than 2 s and drove on.
 The one in this repository would have ended the run there.
 
+## Two runs in the evening
+
+Two more runs followed on 2026-12-27. They used newer versions of the program than the one in this
+repository, and their recordings aren't published. Dash didn't steer by the printed tags in either.
+
+| What | First run | Second run |
+|---|---|---|
+| Next goal | The nearest edge | Most new floor per second, a new rule |
+| Floor setting | 2.0 × 2.0 m | 3.0 × 3.0 m |
+| Ended by | Time limit, 300 s | Contact with a printer, after 79 s |
+| Covered | 497 cells, 1.24 m² | 528 cells, 1.32 m² |
+| Path | 7.3 m | 5.3 m |
+| Turning on the spot | 75% of the time | 36% |
+| Printed tags found | Six: 1 to 6 | Three: 2, 3 and 6 |
+
+This doesn't settle which rule is better. The floor setting changed too, and each run was done once.
+
+**Tags.** During the first run 1,757 pictures from the phone were searched while Dash drove. The
+farthest tag was read from 2.7 m; the black square of each is 65 mm wide. Two of our eight printed
+tags never turned up; they were probably out of sight. Nobody has measured where the tags really
+stand. In the phone's own map four tags around the room ended up 9 to 13 cm from where they had
+been while Dash was still waiting to start, as if that map had turned by 2 to 4 degrees. We can't
+tell which of the two places is right. Repairing such errors is what a [loop
+closure](apriltag-loop-closure.md) is for, and there was none. In the second run no picture was
+searched for about a minute, because of a fault in that version.
+
+**The printer.** The second run ended when Dash drove straight into its side. The tag was on the
+front. Front infrared never read more than 19 of 255 in the last seconds, and the limit was 30. The
+wheels turned, the robot didn't, and the program noticed that and stopped.
+
+**Bluetooth.** The connection held in both runs. Before the first one it had dropped once, 2.6 s
+after connecting, and came back by itself. The robot's data had gaps of up to 0.5 s in the first
+run and 0.7 s in the second.
+
 ## What these runs do not show
 
 - That the map is right. Nothing was checked against the real floor.
@@ -203,8 +245,9 @@ The one in this repository would have ended the run there.
 
 ## How the numbers were worked out
 
-From the recording in [data/frontier-run2](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md). Check them yourself;
-it needs nothing but Python:
+From the recording in
+[data/frontier-run2](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md).
+Check them yourself; it needs nothing but Python:
 
 ```bash
 python3 tools/analyze_exploration.py data/frontier-run2

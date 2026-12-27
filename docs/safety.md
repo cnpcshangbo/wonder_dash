@@ -25,10 +25,10 @@ keeps publishing `cmd_vel` doesn't restart the robot after an interruption:
 Until then `/diagnostics` says what the driver is waiting for. If your program never sends zero:
 `ros2 topic pub --once /dash/cmd_vel geometry_msgs/msg/Twist`.
 
-This only protects while one program publishes `cmd_vel`. If a second one sends zero, the first
-is followed again. After a pause the same happens if the network or the program itself was stuck
-for more than 2 s and then carries on. Actions aren't held back: a program that repeats its goal
-after an interruption moves the robot. A new driver only knows that it follows a crash if our
+This only protects while one program publishes `cmd_vel`. If a second one sends zero, the first is
+followed again. Where a pause is enough, the same happens if the network or the program itself was
+stuck for more than 2 s and then carries on. Actions aren't held back: a program that repeats its
+goal after an interruption moves the robot. A new driver only knows that it follows a crash if our
 launch file started it. If you start one by hand, first end every program that publishes
 `cmd_vel`.
 
@@ -61,7 +61,8 @@ by eye. Hold it by the body and keep fingers off the wheels.
 ## When a program chooses the way
 
 Remote control has a person watching every move. A program that explores doesn't, so it needs
-more. This goes for [our exploration program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) too:
+more. This goes for [our exploration
+program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) too:
 
 - Close off the floor with walls, furniture or boards. A software limit can't stop the
   robot while Bluetooth is down. In our exploration run the limit even lay beyond the walls of a
@@ -71,7 +72,8 @@ more. This goes for [our exploration program](https://github.com/cnpcshangbo/won
 - A time limit, and a stop as soon as packets stop coming, the robot is lifted, or the
   wheels and the heading disagree.
 - **Finding obstacles with printed tags is not a safety function.** The camera sees only what
-  carries a tag, and it hasn't been tried on a real robot. Feet, pets and stairs have none.
+  carries a tag on the side facing it, and no real robot has steered by tags yet. Feet, pets and
+  stairs have none.
 - 0.12 m/s or slower with a phone on top.
 - Nothing runs without a recording. Our first exploration run left its map, and because
   nothing had been saved, the cause could never be settled.

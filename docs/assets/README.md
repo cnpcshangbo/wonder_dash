@@ -89,9 +89,9 @@ The video it comes from has a file date of 2026-12-26 and belongs to no recorded
 ## Architecture
 
 - Boxes: Dash, ROS 2 driver, simulated robot, exploration program, phone app.
-- Solid lines for what works. Dashed lines and the word "planned" for AprilTags, loop closure
-  and fusion.
-- The arrow from tag finder to map is dashed, because it has only been simulated. Exploration
+- Solid lines for what works. Dashed lines and the word "planned" for AprilTag loop closure,
+  fusion and exploration as a ROS 2 node.
+- The box of the tag finder has to say that steering by tags is only simulated. Exploration
   program and ROS 2 driver both talk to the robot, but never at once: Dash accepts one connection.
 
 ## From video to GIF

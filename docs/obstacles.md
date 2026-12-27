@@ -1,9 +1,13 @@
 # Seeing obstacles
 
-**Status: the software works with drawn pictures and a simulated robot. It also reads the tag in every frame of
-the one real clip we have searched, a close-up from a standing robot; the clip plays at about six times real speed. No distance has been checked, and no real robot has avoided anything with it.** The robot's
-infrared sensors have been tried in six recorded runs and the two demo videos, and they are not
-enough.
+**Status: finding tags works on the real robot. Steering around them is only simulated.** In a
+[run of 300 s](results-exploration.md#two-runs-in-the-evening) on 2026-12-27 a newer version of the
+program than the one here found six tags while Dash drove, and put them on the map. Nobody has
+measured with a tape whether they're in the right place. No real robot has avoided anything with a
+tag yet. The robot's infrared sensors have been tried in all our runs, and they are not enough.
+
+The clip shows a tag from close up while the robot stands still, at about six times real speed. Our
+program reads the tag in every frame.
 
 ![A printed tag close up, seen by the phone on the standing robot](assets/demo-phone-onboard.gif)
 
@@ -11,7 +15,7 @@ enough.
 
 | Sensor | Sees | Does not see | Job |
 |---|---|---|---|
-| Phone camera with [AprilTags](https://github.com/AprilRobotics/apriltag) | A printed tag, and where it stands. In drawn pictures up to 0.9 m while turning and farther when standing. In a real room: not measured | Anything without a tag | Main sensor. Puts obstacles on the map before the robot is near them |
+| Phone camera with [AprilTags](https://github.com/AprilRobotics/apriltag) | A printed tag, and where it stands. In drawn pictures up to 0.9 m while turning and farther when standing. In a real run up to 2.7 m, with black squares of 65 mm | Anything without a tag | Main sensor. Puts obstacles on the map before the robot is near them |
 | Bump and stall report of the robot | That it touched something or got stuck | Where it was touched. Soft touches, perhaps | Fallback. Ends the run |
 | Infrared, two in front | Something light-coloured, closer than about 10 cm | Dark, thin or slanted things; anything farther away | Helper only. Turns the robot away at the last moment |
 
@@ -32,7 +36,10 @@ down where they stood. By our rough calibration 30 means about 12 cm, and the ro
 been that close to one. The sensors did work: the rear one went up to 255 in one of these runs.
 
 On 2026-12-27, with the limit at 30, infrared did mark something: the foot of a stand. It didn't
-help much. Dash backed away by 1 to 2 cm, turned beside the stand and got caught. The demo [video](results-exploration.md#the-run-in-the-demo) shows it.
+help much. Dash backed away by 1 to 2 cm, turned beside the stand and got caught. The demo
+[video](results-exploration.md#the-run-in-the-demo) shows it. In a later run Dash drove straight
+into the side of a printer. Front infrared never read more than 19 of 255 in the last seconds, with
+the limit at 30. The printer had a tag, but only on its front.
 
 Either way the conclusion is the same. A sensor that must be within a hand's width of a light
 surface can't be what a robot plans with. [Experiment 2](experiments.md#2-infrared-and-obstacles)
@@ -66,9 +73,10 @@ one of the eight squares across a tag, 97 to 100% were found; at 0.8 of a square
 
 *f* is the focal length of the camera. It decides only the distance while standing: with f = 1000
 that is 2.5 m. While turning it cancels out. With twice the light the exposure is half as long,
-and the distances while turning double. 1500 pixels and 1/60 s are assumptions. The phone's
-real focal length and exposure haven't been read yet; the program takes the focal length from
-each picture, but always assumes 1/60 s.
+and the distances while turning double. Both assumptions were close in the run of 300 s: our
+iPhone reported 1,521 to 1,553 pixels, for pictures 1,920 pixels wide, and 1/60 s. In the next run
+it came close to a bright obstacle, and there it went up to 1,615 pixels and down to 1/108 s. The
+program takes the focal length from each picture, but always assumes 1/60 s.
 
 ## How a tag gets onto the robot's map
 
@@ -120,7 +128,8 @@ then. So it stands still after *Prepare* until pictures are being searched, for 
 seconds. And the run ends if for one second no picture has been searched, no position has come
 from the phone, or its tracking wasn't normal; or if the phone is no longer believed. The robot
 drives about 10 cm in that second. In our six runs the longest gap between two positions of the
-phone was 0.8 s, so a run may end now and then without need.
+phone was 0.8 s, and in a later one, on a busy network, 4 s. So a run may end now and then without
+need.
 
 In a simulated room of 2 × 2 m, with boxes that infrared doesn't see and tags on all four sides,
 80 runs of 90 s each:
@@ -189,4 +198,5 @@ see feet, pets or stairs.
 - Find anything without a tag. That needs depth from the camera or a depth sensor.
 - Tell where a bump came from. So no obstacle is marked for it, and the run ends.
 - Notice an obstacle that is moved away. The circle stays.
-- Correct the robot's position. Seeing the same tag again could do that: [AprilTag loop closure](apriltag-loop-closure.md), which is still a plan. This isn't SLAM.
+- Correct the robot's position. Seeing the same tag again could do that: [AprilTag loop
+  closure](apriltag-loop-closure.md), which is still a plan. This isn't SLAM.

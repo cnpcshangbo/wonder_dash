@@ -15,7 +15,7 @@ data it leaves behind. [Course](course.md) puts them in an order.
 | [Range sensing](#range-sensing) | Infrared, which depends on the surface as well as the distance | Available |
 | [Exploration](#active-exploration) | Choosing where to go next | Available: program, simulation and real runs. The second rule is only simulated |
 | [Comparing sensors](#two-sensors-two-sets-of-axes) | Phone and wheels disagree | Done; data of one run and analysis available |
-| [AprilTags](#apriltags) | See obstacles, recognise a place | Program for the first available, tested with drawn pictures and one real clip. The second is planned |
+| [AprilTags](#apriltags) | See obstacles, recognise a place | Program for the first available. A newer version, not here yet, has found tags from the driving robot; steering by them is only simulated. The second is planned |
 | [Sensor fusion](#sensor-fusion) | Combine sensors by how far each can be trusted | Planned |
 | [SLAM](#slam) | Build a map and find yourself in it, at the same time | Planned. **This project does not do SLAM yet** |
 | [Reinforcement learning](#reinforcement-learning) | Learn where to go | Idea |
@@ -96,11 +96,14 @@ Afterwards they can align two paths, and explain why agreement isn't accuracy.
 
 ## AprilTags
 
-*Not tried on the robot yet.* A printed square with a number in it, whose position relative to the
-camera can be computed from one picture. Students learn how a camera turns metres into pixels, why
-size and distance matter, and why motion blur decides when a robot can see. They also meet a
-question that is easy to skip: does an empty map mean that nothing is there, or that nobody
-looked? The program for [seeing obstacles](obstacles.md) and the first stage of the [design for loop closure](apriltag-loop-closure.md) can be tried with paper and tape today.
+*A newer version of the program than the one here has found tags from the real robot. Steering by
+them is only simulated, and recognising a place is planned.* A printed square with a number in it,
+whose position relative to the camera can be computed from one picture. Students learn how a
+camera turns metres into pixels, why size and distance matter, and why motion blur decides when a
+robot can see. They also meet a question that is easy to skip: does an empty map mean that nothing
+is there, or that nobody looked? The program for [seeing obstacles](obstacles.md) and the first
+stage of the [design for loop closure](apriltag-loop-closure.md) can be tried with paper and tape
+today.
 
 ## Sensor fusion
 
@@ -149,7 +152,8 @@ its wheels never slip.
 | Obstacles with tags | Pictures, sightings, tape readings | Camera geometry, share found against distance |
 | Loop closure (planned) | Tag sightings, tape crosses | Least squares, outliers |
 
-One real recording is here: [the exploration run](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md), 90 seconds of
-wheels, phone positions and goals. Before sharing a recording, look at it: video from the
-phone shows rooms and people, and logs can hold network and Bluetooth addresses. In a class,
+One real recording is here: [the exploration
+run](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md), 90
+seconds of wheels, phone positions and goals. Before sharing a recording, look at it: video from
+the phone shows rooms and people, and logs can hold network and Bluetooth addresses. In a class,
 collect no names and no faces, and ask permission before filming.

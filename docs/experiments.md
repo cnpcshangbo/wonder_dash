@@ -11,9 +11,9 @@ procedure, a way to analyse the data, and an honest status.
 |---|---|---|---|---|
 | 1 | [Odometry](#1-odometry-calibration) | How far did it really go? | Robot, tape | Procedure ready. Our own runs lack the tape |
 | 2 | [Infrared](#2-infrared-and-obstacles) | At what distance does it see an obstacle? | Robot, tape, paper | Procedure ready. We have one rough run |
-| 3 | [Exploration](#3-frontier-exploration) | Which place should it visit next? | Simulator, then robot | One rule: four runs of 90 s. The other: only simulated |
+| 3 | [Exploration](#3-frontier-exploration) | Which place should it visit next? | Simulator, then robot | One rule: four runs of 90 s, one of 300 s. The other: only simulated |
 | 4 | [Phone](#4-phone-against-odometry) | Do two position sensors agree? | Robot, phone | Done, in the same runs |
-| 5 | [Obstacles](#5-obstacles-with-the-phones-camera) | From where does the camera find a tag? | Robot, phone, printed tags | Program ready. Nothing measured yet |
+| 5 | [Obstacles](#5-obstacles-with-the-phones-camera) | From where does the camera find a tag? | Robot, phone, printed tags | Program ready. Tags found in a real run, nothing measured with a tape |
 | 6 | [Loop closure](#6-apriltag-loop-closure) | Does recognising a place reduce the error? | Robot, phone, printed tags | Planned |
 
 There's no SLAM here yet: experiments 1 to 5 build and test the parts, and 6 is the first step
@@ -33,10 +33,12 @@ For each run keep: date, what changed, prediction, floor and its measurements, t
 and settings, the recording, the tape readings with the person who took them, and why the run
 ended.
 
-Without a robot, start the simulated one as in the [Quickstart](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#quickstart). It has
-an empty floor, no wheel slip and no phone, so it is good for testing programs and useless for
-measuring accuracy. Or work on [our recorded run](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md): experiments 1,
-3 and 4 can be analysed with it.
+Without a robot, start the simulated one as in the
+[Quickstart](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#quickstart). It has an
+empty floor, no wheel slip and no phone, so it is good for testing programs and useless for
+measuring accuracy. Or work on [our recorded
+run](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md):
+experiments 1, 3 and 4 can be analysed with it.
 
 ## 1. Odometry calibration
 
@@ -86,8 +88,9 @@ path of 2.2 m with about five full turns:
 | None: the robot's own heading instead | 0.9 cm away |
 
 The formula is in [Results](results-exploration.md#how-the-numbers-were-worked-out), the ticks are
-in [data/frontier-run2](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md). Find the track width that fits best,
-then ask whether the fit makes it true.
+in
+[data/frontier-run2](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md).
+Find the track width that fits best, then ask whether the fit makes it true.
 
 ## 2. Infrared and obstacles
 
@@ -95,9 +98,10 @@ From what distance does the robot see a white, a black and a wooden obstacle?
 
 Predict, for each surface, the distance at which the sensor first notices it.
 
-Put the obstacle upright, start with the robot touching it, and back away slowly while
-recording `/dash/odom`, `/dash/range/front_left`, `/dash/range/front_right` and
-`/dash/range/rear`. The procedure and our first numbers are in the [hardware checklist](hardware_checklist.md#calibrating-the-infrared-sensors).
+Put the obstacle upright, start with the robot touching it, and back away slowly while recording
+`/dash/odom`, `/dash/range/front_left`, `/dash/range/front_right` and `/dash/range/rear`. The
+procedure and our first numbers are in the [hardware
+checklist](hardware_checklist.md#calibrating-the-infrared-sensors).
 
 Plot the raw value against distance for every surface. Light spreads out, so try
 *value = k ÷ distance²*. With one obstacle we found k between 4500 and 5300, with the distance in
@@ -135,15 +139,17 @@ repeat until the time is up:
     turn towards the goal; drive when it is less than about 30 degrees off
 ```
 
-Our program is in [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md). It is plain Python, not a ROS 2 node,
-and runs without a robot:
+Our program is in
+[exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md). It is
+plain Python, not a ROS 2 node, and runs without a robot:
 
 ```bash
 python3 exploration/explorer.py --floor 1.8 --fake
 ```
 
-> **Important.** **This version of the program has not driven a real robot.** The real runs used earlier ones.
-> The tests show the same decisions and commands for the same sensor data, and nothing more.
+> **Important.** **This version of the program has not driven a real robot.** The real runs used
+> other ones. The tests show the same decisions and commands for the same sensor data, and nothing
+> more.
 
 The method is also short enough to write yourself: read `/dash/odom`, publish `/dash/cmd_vel` at
 20 Hz.
@@ -169,17 +175,17 @@ Three things to work out:
 - Coverage over time, not only at the end.
 - Where the time went: turning on the spot, or driving.
 
-[`tools/analyze_exploration.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/tools/analyze_exploration.py) works all of this out and draws
-the map. For a recording of our program:
+[`tools/analyze_exploration.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/tools/analyze_exploration.py)
+works all of this out and draws the map. For a recording of our program:
 
 ```bash
 python3 exploration/export.py runs/<your run> data/my-run
 python3 tools/analyze_exploration.py data/my-run
 ```
 
-We've done four real runs of 90 s with the nearest goal: gain 0.98 to 1.00, 163 to 189
-cells, 74 to 77% of the time turning on the spot. Two more were stopped early. Details in
-[Results](results-exploration.md).
+We've done four real runs of 90 s with the nearest goal: gain 0.98 to 1.00, 163 to 189 cells, 74
+to 77% of the time turning on the spot. Two more were stopped early. A run of 300 s covered 497
+cells, with 75% turning. Details in [Results](results-exploration.md).
 
 Now change one thing. The nearest goal is often behind the robot. What if it takes the goal it can
 *reach soonest*, turning included?
@@ -201,6 +207,9 @@ three real runs covered less than the worst simulated one. In the middle it was 
 rule either. Our prediction for its first real run on a floor of 2.0 m: 240 cells or more and at
 most 55 s of turning supports the idea; 200 cells or fewer, or 61 s or more of turning, refutes
 it; anything else decides nothing.
+
+A third rule, *most new floor per second*, has driven the real robot once, for 79 s. It isn't in
+this repository yet. [What happened](results-exploration.md#two-runs-in-the-evening).
 
 To count as a result it takes both rules, same floor, same start, at least five runs each, in mixed
 order so that an emptying battery doesn't favour one of them.
@@ -236,15 +245,17 @@ For the analysis:
 What counts as a result: the distance on data not used for fitting, plus tape readings for at least
 five runs.
 
-We have one run without tape, [with its data](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md): median
+We have one run without tape, [with its
+data](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md): median
 2.0 and 4.2 cm, at most 7.4 cm. Five later runs look alike. In an earlier 0.25 m square the phone
 missed about 0.4 m of motion without any warning. So agreement in one run isn't a promise for the
 next. We can't say that either sensor is better.
 
 To go further, take the angle from only the first 20 seconds with driving in them. How much worse
 does the rest get? A robot that wants to use the phone while driving has no more than that.
-[`phone_map.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py) does it with one reading after the other, and
-[Seeing obstacles](obstacles.md#how-a-tag-gets-onto-the-robots-map) shows how well.
+[`phone_map.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py)
+does it with one reading after the other, and [Seeing
+obstacles](obstacles.md#how-a-tag-gets-onto-the-robots-map) shows how well.
 
 ## 5. Obstacles with the phone's camera
 
@@ -256,7 +267,8 @@ at 0.4 rad/s.
 
 What to do:
 
-1. Print two tags, glue them upright on boxes and describe them in `tags.json`: [Seeing obstacles](obstacles.md#try-it).
+1. Print two tags, glue them upright on boxes and describe them in `tags.json`: [Seeing
+   obstacles](obstacles.md#try-it).
 2. Robot and phone stand still, a tag straight ahead at 0.3, 0.5, 1, 2 and 3 m. Record ten seconds
    each with `imuninn record`.
 3. The same at 0.5, 1 and 2 m while the robot turns on the spot.
@@ -270,9 +282,11 @@ distance. Compare the places on the map with the tape.
 What counts as a result: the two farthest distances with the exposure time of the phone, and the
 error of each box on the map in three runs.
 
-So far our distances come from drawn pictures only, with a focal length of 1500 pixels and an
-exposure of 1/60 s. Both are assumptions. They say 3.8 m standing and 0.9 m turning. Real light,
-real blur and the robot's head in the picture will change that.
+In drawn pictures a tag of 10 cm is found up to 3.8 m away standing and 0.9 m turning, with a
+focal length of 1500 pixels and an exposure of 1/60 s. Our phone reports nearly the same two
+values, unless it's close to something bright. In a real run tags of 65 mm were read from up to
+2.7 m, but by a newer version of the program with another detector, pupil-apriltags instead of
+OpenCV. How often it finds them at each distance hasn't been tested yet.
 
 ## 6. AprilTag loop closure
 
@@ -281,13 +295,16 @@ Planned. Nothing has been measured yet.
 When the robot sees a printed marker again, it knows that it has been here before.
 Does that knowledge make its path more accurate, measured with a tape?
 
-The full design, with stages, test and reasons why it may fail, is in [AprilTag loop closure](apriltag-loop-closure.md). Its first stage needs only paper, tape and recordings, so a
+The full design, with stages, test and reasons why it may fail, is in [AprilTag loop
+closure](apriltag-loop-closure.md). Its first stage needs only paper, tape and recordings, so a
 class could do it before any of the software exists.
 
 ## If you repeat one of these
 
 Results from a second robot are worth more to this project than more runs on ours, also when they
-contradict us. [Contributing](https://github.com/cnpcshangbo/wonder_dash/blob/main/CONTRIBUTING.md) says how to report them.
+contradict us.
+[Contributing](https://github.com/cnpcshangbo/wonder_dash/blob/main/CONTRIBUTING.md) says how to
+report them.
 
 ## References
 

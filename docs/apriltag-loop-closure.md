@@ -1,10 +1,13 @@
 # AprilTag loop closure: a design
 
-**Status: planned. The program that finds tags is written and works with drawn pictures. It also
-reads the tag in one real clip, a close-up. Nothing here has been measured on the robot.** The
-same tags first serve another purpose, [seeing obstacles](obstacles.md). Numbers about our robot
-come from [its exploration runs](results-exploration.md); limits marked *proposal* are where we
-would start.
+**Status: planned.** Finding tags while the real robot drives has worked, with a newer version of
+the program than the one here and another detector, pupil-apriltags. But nothing recognises a
+place yet or corrects the path. A run of 300 s shows what there is to correct: in the phone's own
+map four tags ended up 9 to 13 cm from where they had been before the start
+([details](results-exploration.md#two-runs-in-the-evening)). Nothing has been measured with a
+tape. The same tags first serve another purpose, [seeing obstacles](obstacles.md). Numbers about
+our robot come from [its exploration runs](results-exploration.md); limits marked *proposal* are
+where we would start.
 
 ## What it should do
 
@@ -62,7 +65,7 @@ Then there's blur. In our run the robot turned at 0.4 rad/s. With an exposure of
 only about 6 pixels wide, so the pattern is lost. In drawn pictures a tag was found reliably as
 long as the smear was at most half a small square. For our robot and a 10 cm tag that means: up to
 0.9 m while turning at 1/60 s. While standing, a tag of 40 pixels is found up to 2.5 m with f =
-1000 and up to 3.8 m with f = 1500. Our phone's focal length hasn't been read yet. Good light
+1000 and up to 3.8 m with f = 1500. Our phone reports about 1,525 pixels. Good light
 shortens the exposure and helps. [The rule](obstacles.md#what-the-map-shows).
 
 ## From the phone's picture to the robot's position
@@ -87,11 +90,12 @@ You can find where the camera sits without a ruler, from the phone's own positio
 - Driving straight shows the angle between the direction of travel and the direction in which
   the camera points, its yaw.
 
-[`phone_map.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py) finds both while the robot explores, together with
-the angle between the phone's world and the robot's map: one least-squares fit over all readings
-so far. In six recorded runs the phone sat within 2 cm of the turning point, and its camera
-pointed between 0.5° to the right and 4.4° to the left. Ignoring 4.4° would put a tag at 1 m
-distance 8 cm off, as much as the error we want to correct.
+[`phone_map.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/phone_map.py)
+finds both while the robot explores, together with the angle between the phone's world and the
+robot's map: one least-squares fit over all readings so far. In six recorded runs the phone sat
+within 2 cm of the turning point, and its camera pointed between 0.5° to the right and 4.4° to the
+left. Ignoring 4.4° would put a tag at 1 m distance 8 cm off, as much as the error we want to
+correct.
 
 ## The software
 
@@ -106,10 +110,11 @@ Dash driver ──► /dash/odom ───────────────�
                                                                                           map → odom
 ```
 
-- Detector: [`tags.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/tags.py) finds tags with OpenCV, without ROS, in
-  recordings and live. It is enough for stages 1 to 3. For ROS 2 there is
-  [apriltag_ros](https://github.com/christianrauch/apriltag_ros). It wants an undistorted picture
-  (`image_rect`) with `camera_info`, and publishes `detections` and transforms.
+- Detector: [`tags.py`](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/tags.py)
+  finds tags with OpenCV, without ROS, in recordings and live. It is enough for stages 1 to 3. For
+  ROS 2 there is [apriltag_ros](https://github.com/christianrauch/apriltag_ros). It wants an
+  undistorted picture (`image_rect`) with `camera_info`, and publishes `detections` and
+  transforms.
 - Video: [iMuninn](https://github.com/Bardreamaster/imuninn) sends compressed video, with the
   camera's data for each picture. It has its own ROS 2 package, which we haven't tried.
 - Decoding can shift the time. Many video decoders work on several pictures at once and hand

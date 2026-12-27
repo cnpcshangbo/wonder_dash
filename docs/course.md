@@ -44,12 +44,12 @@ has the details.
 | # | Module | Needs | Ready today? |
 |---|---|---|---|
 | 1 | Talk to a robot: topics, services, actions | Simulator | Yes |
-| 2 | First drive, and how it stops | Robot | Yes. The present driver still has to be tried on a real robot |
+| 2 | First drive, and how it stops | Robot | Yes. The present ROS 2 node still has to be tried on a real robot |
 | 3 | How far did it really go? Odometry | Robot | Yes. We haven't done all of it with a tape ourselves |
 | 4 | What does infrared see? | Robot | Yes. We have one rough run |
-| 5 | Where to go next? Frontier exploration | Simulator, then robot | Yes for the simulator. On a real robot, earlier versions of our program did four full runs |
+| 5 | Where to go next? Frontier exploration | Simulator, then robot | Yes for the simulator. On a real robot, other versions of our program did four full runs of 90 s and one of 300 s |
 | 6 | Two answers to "where am I?" Wheels and phone | Robot, phone | Yes with our recording. With your own phone: nobody has repeated it |
-| 7 | AprilTags: see an obstacle, recognise a place | Robot, phone | Obstacles: the program is ready, but the only real pictures it has searched are one close-up clip. Recognising a place: planned |
+| 7 | AprilTags: see an obstacle, recognise a place | Robot, phone | Obstacles: a newer version of the program than the one here has found tags from the driving robot. Nobody has checked their places with a tape, and steering around obstacles is only simulated. Recognising a place: planned |
 | 8 | Combine sensors, and know how sure you are | Recordings | Planned |
 | 9 | Learn to explore: reinforcement learning | Simulator | Idea |
 
@@ -59,9 +59,10 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
 
 ### 1. Talk to a robot
 
-- Do: Start the simulated robot with the [Quickstart](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#quickstart). List its
-  topics, watch `odom` and send it 0.5 m forward. Then write a program that drives a square with
-  the two actions.
+- Do: Start the simulated robot with the
+  [Quickstart](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#quickstart). List
+  its topics, watch `odom` and send it 0.5 m forward. Then write a program that drives a square
+  with the two actions.
 - Hand in: the program, and a plot of the path from `odom`.
 - Think about: the path closes to about a millimetre. The simulated robot never slips, so where
   does that millimetre come from? What will a real floor add?
@@ -93,8 +94,9 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
 ### 5. Where to go next?
 
 - Do: Keep a grid of 5 cm cells: unknown, free or occupied. Pick the nearest free cell that
-  touches the unknown, drive there, repeat. Start in the simulator, where the floor is empty.
-  [Our program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) is there to compare with, or to start from.
+  touches the unknown, drive there, repeat. Start in the simulator, where the floor is empty. [Our
+  program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) is there to
+  compare with, or to start from.
 - Hand in: the map, the cells covered in 90 s, and how that time divides into driving and
   turning.
 - Compare: in our runs the robot spent three quarters of the time turning on the spot, because
@@ -103,19 +105,22 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
 
 ### 6. Two answers to "where am I?"
 
-- Do: Drive with the phone on and record both paths, or take
-  [our recording](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md). The paths have different axes: find the angle
-  between them from one half of the run, and test it on the other half.
+- Do: Drive with the phone on and record both paths, or take [our
+  recording](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md).
+  The paths have different axes: find the angle between them from one half of the run, and test it
+  on the other half.
 - Hand in: the distance between the paths over time, on the half that wasn't used for fitting.
 - Think about: if they agree, are they right? What would a tape measure add?
 
 ### 7 to 9. Not ready
 
-The first half of module 7 can be tried with paper, tape and a phone: [Seeing obstacles](obstacles.md). The rest is planned: [AprilTag loop closure](apriltag-loop-closure.md)
+The first half of module 7 can be tried with paper, tape and a phone: [Seeing
+obstacles](obstacles.md). The rest is planned: [AprilTag loop closure](apriltag-loop-closure.md)
 and [research directions](research-directions.md). For reinforcement learning there is one useful
 piece already: the simulated robot in `fake.py` works without ROS and can run faster than real
-time. `simulate.py` in [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) adds walls and boxes. An
-environment for training still has to be written.
+time. `simulate.py` in
+[exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) adds
+walls and boxes. An environment for training still has to be written.
 
 ## Grade the evidence, not the robot
 

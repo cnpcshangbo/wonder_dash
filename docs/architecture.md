@@ -1,6 +1,6 @@
 # Architecture
 
-![Dash talks over Bluetooth either to the ROS 2 driver or to the exploration program. The phone's pose is recorded; finding tagged obstacles in its picture is only simulated. Loop closure and fusion are planned.](assets/architecture.svg)
+![Dash talks over Bluetooth either to the ROS 2 driver or to the exploration program. The phone's pose is recorded, and printed tags in its picture are put on the map; steering by them is only simulated. Loop closure and fusion are planned.](assets/architecture.svg)
 
 | Package | Contents |
 |---|---|
