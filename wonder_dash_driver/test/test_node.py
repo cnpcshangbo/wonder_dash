@@ -1,5 +1,4 @@
 """The ROS node, where a unit test is enough. The launch tests cover the rest."""
-import time
 from types import SimpleNamespace
 
 import pytest
@@ -28,15 +27,19 @@ def test_a_lost_connection_warns_that_the_robot_may_drive_on(node, monkeypatch):
     assert len(warnings) == 1 and 'keep moving' in warnings[0]
 
 
-def test_diagnostics_say_that_cmd_vel_has_to_pause(node, monkeypatch):
+@pytest.mark.parametrize('state, text', [
+    ({'_refused': True, '_silence': 0.0}, 'cmd_vel to pause'),
+    ({'_needs_zero': True}, 'cmd_vel to send zero')])
+def test_diagnostics_say_what_cmd_vel_has_to_do(node, monkeypatch, state, text):
     from diagnostic_msgs.msg import DiagnosticStatus
     sent = []
     monkeypatch.setattr(node, '_diagnostics_pub', SimpleNamespace(publish=sent.append))
     monkeypatch.setattr(node.core, 'blocked_reason', lambda: '')
     node._on_poll()
-    node.core._refused, node.core._velocity_stamp = True, time.monotonic()
+    for name, value in state.items():
+        monkeypatch.setattr(node.core, name, value)
     node._on_diagnostics()
-    assert 'cmd_vel to pause' in sent[0].status[0].message
+    assert text in sent[0].status[0].message
     assert sent[0].status[0].level == DiagnosticStatus.WARN
 
 

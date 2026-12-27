@@ -16,6 +16,7 @@ from .link import EventKind
 
 
 WAITING = 'waiting for cmd_vel to pause or send zero after an interruption'
+WAITING_FOR_ZERO = 'waiting for cmd_vel to send zero, because the driver was started again'
 
 
 @dataclass(frozen=True)
@@ -25,10 +26,11 @@ class DriverConfig:
     max_linear: float = 0.2             # m/s
     max_angular: float = 1.0            # rad/s
     cmd_timeout: float = 0.5            # s without cmd_vel before stopping
+    pause_time: float = 2.0             # s without cmd_vel that count as a pause
     sensor_timeout: float = 0.5         # s without wheel data before a motion aborts
     settle_time: float = 3.0            # s after connecting before the robot may move
     coast_time: float = 0.1             # s, how far ahead of the target a motion stops
-    wait_for_pause: bool = False        # first cmd_vel has to pause once, see command_velocity
+    wait_for_zero: bool = False         # ignore cmd_vel until its first zero
     stop_when_lifted: bool = True
     drive_encoding: str = 'packed'
     packed_linear_lsb: float = protocol.PACKED_LINEAR_LSB
@@ -45,7 +47,7 @@ class DriverConfig:
 
     def __post_init__(self):
         """Reject values that would make the robot unsafe or the maths wrong."""
-        for name in ('max_linear', 'max_angular', 'cmd_timeout', 'sensor_timeout',
+        for name in ('max_linear', 'max_angular', 'cmd_timeout', 'pause_time', 'sensor_timeout',
                      'packed_linear_lsb', 'packed_angular_lsb', 'linear_accel',
                      'angular_accel', 'wheel_diameter', 'ticks_per_rev', 'track_width'):
             value = getattr(self, name)
@@ -160,6 +162,7 @@ class DashCore:
 
     REFRESH_PERIOD = 0.1   # s between repeats of an unchanged drive command
     STOP_REPEATS = 5       # a lost "stop" is dangerous, so say it more than once
+    LONGEST_TICK = 0.1     # s of silence that one tick can add, however late it comes
 
     def __init__(self, link, config=None):
         self.link = link
@@ -175,9 +178,12 @@ class DashCore:
         self.bad_packets = 0
         self.reconnects = -1            # the first connection is not a reconnect
         self._velocity = (0.0, 0.0)
-        # A stamp in the future: no silence before the first cmd_vel counts as a pause.
-        self._velocity_stamp = math.inf if cfg.wait_for_pause else -math.inf
-        self._refused = cfg.wait_for_pause      # see command_velocity
+        self._velocity_stamp = -math.inf
+        # Seconds without cmd_vel, as far as this driver was awake to notice.
+        self._silence = math.inf
+        self._ticked = -math.inf
+        self._refused = False           # see command_velocity
+        self._needs_zero = cfg.wait_for_zero
         self._settling = False          # connected less than settle_time ago
         self._settled_at = -math.inf
         self._stops_left = 0
@@ -202,9 +208,14 @@ class DashCore:
             return 'robot is lifted'
         return ''
 
-    def refusing(self, now):
-        """Whether cmd_vel is being ignored until it pauses."""
-        return self._refused and now - self._velocity_stamp <= self.config.cmd_timeout
+    @property
+    def waiting(self):
+        """Why cmd_vel is ignored although the robot may move, or an empty string."""
+        if self._needs_zero:
+            return WAITING_FOR_ZERO
+        if self._refused and self._silence <= self.config.pause_time:
+            return WAITING
+        return ''
 
     def command_velocity(self, linear, angular, now):
         """
@@ -213,23 +224,30 @@ class DashCore:
         Returns why the robot does not follow it, or an empty string. Once
         commands have been refused, they stay refused until they pause or say
         stop. Otherwise a program that keeps publishing would restart the robot
-        the moment it reconnects or is put down. The same goes for a program that was
-        publishing before this driver started, if wait_for_pause is set. It may be
-        heard only after settle_time.
+        the moment it reconnects or is put down. On a busy computer commands can stop
+        arriving for a moment although the program goes on. So a pause is longer than
+        cmd_timeout, and time in which the driver itself hung does not count.
+
+        With wait_for_zero only a stop will do at first. After a crash it can take
+        seconds until the new driver hears a program that publishes all along, and
+        there can be gaps. So its silence says nothing.
         """
         self.cancel_motion('replaced by cmd_vel', MotionState.ABORTED)
         if not (math.isfinite(linear) and math.isfinite(angular)):
             self._halt()
             raise protocol.ProtocolError('cmd_vel contains NaN or infinity; stopping')
         stop = linear == 0 and angular == 0
-        if stop or now - self._velocity_stamp > self.config.cmd_timeout:
+        if stop:
+            self._needs_zero = False
+        if stop or not self.waiting:
             self._refused = False
+        self._silence = 0.0
         self._velocity_stamp = now
         reason = self.blocked_reason()
         if reason:
             self._refused = not stop
-        elif self._refused:
-            reason = WAITING
+        else:
+            reason = self.waiting
         if reason:
             self._halt()
         else:
@@ -316,6 +334,8 @@ class DashCore:
 
     def tick(self, now):
         """Run the watchdog and motions, and refresh the drive command."""
+        self._silence += min(now - self._ticked, self.LONGEST_TICK)
+        self._ticked = now
         if self._settling:
             # New connections tend to drop within 3 s, and the robot would drive on. So
             # wait, and keep sending stops in case it is commands that end them.

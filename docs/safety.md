@@ -12,14 +12,23 @@ title: Safety
 - The driver exits, or hangs for 0.6 s.
 - An action moves the wrong way, stalls, times out or loses wheel data.
 
-After a reconnect the driver sends a stop first and never replays old commands. After any
-interruption (a reconnect, a crash of the driver, being picked up, the emergency stop) `cmd_vel`
-has to pause for 0.5 s or send zero before the robot follows it again, so a program that keeps
-publishing doesn't restart it. Until then `/diagnostics` says that the driver is waiting.
+After a reconnect the driver sends a stop first and never replays old commands. A program that
+keeps publishing `cmd_vel` doesn't restart the robot after an interruption:
 
-The pause only protects while one program publishes `cmd_vel`. If a second one sends zero, the
-first is followed again. Actions aren't held back: a program that repeats its goal after an
-interruption moves the robot. After a crash the new driver only knows that it has to wait if our
+- After a reconnect, being picked up or the emergency stop, `cmd_vel` has to pause for 2 s
+  (`pause_time`) or send zero before the robot follows it again. Commands also stop arriving for
+  a moment when a computer is busy, so a shorter gap isn't a pause. If the driver itself hangs,
+  that time doesn't count.
+- After a crash of the driver, `cmd_vel` has to send zero. A pause isn't enough, because the new
+  driver may not hear a running program for a while.
+
+Until then `/diagnostics` says what the driver is waiting for. If your program never sends zero:
+`ros2 topic pub --once /dash/cmd_vel geometry_msgs/msg/Twist`.
+
+This only protects while one program publishes `cmd_vel`. If a second one sends zero, the first
+is followed again. After a pause the same happens if the network or the program itself was stuck
+for more than 2 s and then carries on. Actions aren't held back: a program that repeats its goal
+after an interruption moves the robot. A new driver only knows that it follows a crash if our
 launch file started it. If you start one by hand, first end every program that publishes
 `cmd_vel`.
 

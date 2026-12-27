@@ -6,6 +6,8 @@
     max_linear: 0.2             # m/s
     max_angular: 1.0            # rad/s
     cmd_timeout: 0.5            # s
+    pause_time: 2.0             # s without cmd_vel before it's followed after an interruption;
+                                # a restarted driver waits for a zero instead
     settle_time: 3.0            # s without motion after connecting: new connections drop
     stop_when_lifted: true
     coast_time: 0.1             # s, actions stop this much travel early; raise if they overshoot

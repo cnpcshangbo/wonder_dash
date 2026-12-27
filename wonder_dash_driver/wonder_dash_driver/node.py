@@ -27,7 +27,7 @@ from wonder_dash_msgs.action import DriveDistance, Turn
 from wonder_dash_msgs.srv import PlaySound, SetLight
 
 from . import protocol
-from .core import DashCore, DriverConfig, MotionRejected, MotionState, WAITING
+from .core import DashCore, DriverConfig, MotionRejected, MotionState
 from .fake import FakeDash
 from .link import EventKind
 
@@ -45,10 +45,12 @@ PARAMETER_HELP = {
     'max_linear': 'Speed limit in m/s, also the default speed of drive_distance.',
     'max_angular': 'Turn rate limit in rad/s, also the default speed of turn.',
     'cmd_timeout': 'Stop when cmd_vel has been silent for this many seconds.',
+    'pause_time': 'After an interruption, follow cmd_vel again once it has been silent for this '
+                  'many seconds or has sent zero.',
     'sensor_timeout': 'Abort a motion when wheel data is older than this, in seconds.',
     'settle_time': 'Refuse to move for this many seconds after connecting.',
-    'wait_for_pause': 'Follow cmd_vel only after it has paused once or sent zero. Always so '
-                      'when the launch file starts a crashed driver again.',
+    'wait_for_zero': 'Follow cmd_vel only after it has sent zero once. Always so when the '
+                     'launch file starts a crashed driver again.',
     'coast_time': 'Actions stop this many seconds of travel before the target. Raise it if '
                   'they go too far.',
     'stop_when_lifted': 'Refuse to move while the robot reports being picked up.',
@@ -142,10 +144,10 @@ class DashNode(Node):
                 f.name, 'See doc/protocol.md.')) for f in fields(DriverConfig)})
         restart_file = self._parameter(
             'restart_file', '', 'Set by the launch file to a new name. If the file exists, '
-            'this driver is a restarted one, and wait_for_pause applies.')
+            'this driver is a restarted one, and wait_for_zero applies.')
         if restart_file and self._restarted(Path(restart_file)):
-            self.get_logger().warning('started again: cmd_vel has to pause or send zero first')
-            self._config = replace(self._config, wait_for_pause=True)
+            self.get_logger().warning('started again: cmd_vel has to send zero first')
+            self._config = replace(self._config, wait_for_zero=True)
 
     def _restarted(self, file):
         """Whether an earlier driver made this file. Make it if not."""
@@ -366,7 +368,7 @@ class DashNode(Node):
             slowest, self._slowest_write = self._slowest_write, 0.0
             self._packets, self._packets_since = 0, now
             connected, reason = self.link.connected, core.blocked_reason()
-            reason = reason or (WAITING if core.refusing(now) else '')
+            reason = reason or core.waiting
             dot = core.dot
             values = {
                 'backend': self._backend,

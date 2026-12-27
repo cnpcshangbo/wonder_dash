@@ -147,7 +147,7 @@ The status is of 2026-12-25, with an older version of the driver. For the number
 | B6 | Four sides of a 0.5 m square, back to the start | Write down position and heading error by tape measure, and what `odom` claimed | Repeat: real error not measured |
 | B7 | `e_stop` while driving | Stops; ignores `cmd_vel` until released | Passed |
 | B8 | Lift it while publishing `cmd_vel` without a break, put it down. Keep fingers off the wheels | Wheels stop within 1 s and stay still until `cmd_vel` pauses; `picked_up` in `/diagnostics` | Repeat: by eye the wheels ran for about 5 s. The bag shows whether the robot reported it late or didn't obey the stop |
-| B9 | With `stop_when_lifted: false`, hold it up, publish a slow `cmd_vel` without a break, turn Bluetooth off and on | Reconnects, stays still until `cmd_vel` pauses for 0.5 s, `odom` doesn't jump | Passed standing still, cut with `bluetoothctl disconnect`. With wheels turning: to do |
+| B9 | With `stop_when_lifted: false`, hold it up, publish a slow `cmd_vel` without a break, turn Bluetooth off and on | Reconnects, stays still until `cmd_vel` pauses for `pause_time`, `odom` doesn't jump | Passed standing still, cut with `bluetoothctl disconnect`. With wheels turning: to do |
 | B10 | Ctrl-C while driving slowly, camera running | Stops | Repeat: nobody saw for certain when it stopped |
 | B11 | White and dark objects at 5, 10, 20, 30 cm from each sensor, by tape measure | Write down reflectance and range | Repeat, see below. Rear: to do |
 | B12 | Button, light and sound, one of each | They work | Light and sound passed. Button: to do |

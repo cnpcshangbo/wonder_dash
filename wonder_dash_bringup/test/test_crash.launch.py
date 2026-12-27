@@ -56,14 +56,18 @@ class TestCrash(unittest.TestCase):
         self.node.destroy_node()
         rclpy.shutdown()
 
-    def drive_until(self, condition, what, timeout=15.0):
+    def drive_until(self, condition, what, timeout=15.0, speed=0.15):
         message = Twist()
-        message.linear.x = 0.15
+        message.linear.x = speed
         end = time.monotonic() + timeout
         while not condition():
             self.assertLess(time.monotonic(), end, f'timed out waiting for {what}')
             self.cmd_vel.publish(message)
             rclpy.spin_once(self.node, timeout_sec=0.05)
+
+    def drive_for(self, seconds, speed=0.15):
+        end = time.monotonic() + seconds
+        self.drive_until(lambda: time.monotonic() > end, 'the time to pass', speed=speed)
 
     def wait(self, seconds):
         end = time.monotonic() + seconds
@@ -92,8 +96,11 @@ class TestCrash(unittest.TestCase):
             self.wait(late)
         self.drive_until(lambda: self.speeds, 'the next driver')
         self.assertEqual(len(PIDS), drivers + 1)
-        end = time.monotonic() + 5.0        # past settle_time, with commands all along
-        self.drive_until(lambda: time.monotonic() > end, 'five seconds')
+        self.drive_for(5.0)         # past settle_time, with commands all along
         self.assertEqual(set(self.speeds), {0.0})
-        self.wait(0.7)
+        # Silence isn't enough: after a crash, commands can fail to arrive for a while.
+        self.wait(2.5)
+        self.drive_for(1.0)
+        self.assertEqual(set(self.speeds), {0.0})
+        self.drive_for(1.0, speed=0.0)
         self.drive_until(lambda: self.speeds[-1] > 0.1, 'the robot to drive again')

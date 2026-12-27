@@ -125,7 +125,7 @@ def test_estop_latches_and_release_does_not_move():
     with pytest.raises(MotionRejected, match='emergency'):
         rig.core.start_motion('linear', 0.1, 0, 0, rig.now)
     rig.core.set_estop(False)
-    rig.run(1.0)
+    rig.run(2.1)
     assert not rig.core.moving
     rig.drive(0.15, 0.0, 1.0)
     assert rig.fake.velocity[0] > 0.1
@@ -270,7 +270,7 @@ def test_a_new_connection_gets_only_stops_until_it_has_settled():
         assert set(rig.fake.received[before:]) == {STOP_PACKET}
         rig.drive(0.15, 0.0, 1.5)       # settled, but still the same stream of commands
         assert rig.fake.velocity == [0.0, 0.0]
-        rig.run(1.0)
+        rig.run(2.1)
         rig.drive(0.15, 0.0, 1.0)
         assert rig.fake.velocity[0] > 0.1
         rig.fake.drop()
@@ -333,7 +333,7 @@ def test_a_steady_command_stream_does_not_restart_the_robot(interrupt, pause):
     rig.drive(0.15, 0.0, 2.0)
     assert not rig.core.moving and rig.fake.velocity == [0.0, 0.0]
     if pause == 'silence':
-        rig.run(0.6)
+        rig.run(2.1)
     else:
         rig.core.command_velocity(0.0, 0.0, rig.now)
     rig.drive(0.15, 0.0, 1.0)
@@ -341,26 +341,63 @@ def test_a_steady_command_stream_does_not_restart_the_robot(interrupt, pause):
 
 
 @pytest.mark.parametrize('heard_after', [0.5, 4.0, 100.0])
-@pytest.mark.parametrize('pause', ['silence', 'zero'])
-def test_a_restarted_driver_does_not_follow_a_steady_command_stream(heard_after, pause):
-    rig = Rig(settle_time=3.0, wait_for_pause=True)
-    rig.run(heard_after)
-    rig.drive(0.15, 0.0, 5.0)
-    assert not rig.core.moving and rig.fake.velocity == [0.0, 0.0]
-    assert rig.core.refusing(rig.now)
-    if pause == 'silence':
-        rig.run(0.6)
-    else:
-        rig.core.command_velocity(0.0, 0.0, rig.now)
-    assert not rig.core.refusing(rig.now)
+def test_a_restarted_driver_follows_nothing_before_a_zero(heard_after):
+    rig = Rig(settle_time=3.0, wait_for_zero=True)
+    for silence in (heard_after, 1.0, 10.0):
+        rig.run(silence)
+        assert 'send zero' in rig.core.waiting
+        rig.drive(0.15, 0.0, 5.0)
+        assert not rig.core.moving and rig.fake.velocity == [0.0, 0.0]
+    rig.core.command_velocity(0.0, 0.0, rig.now)
+    assert not rig.core.waiting
     rig.drive(0.15, 0.0, 1.0)
     assert rig.fake.velocity[0] > 0.1
+
+
+def test_a_restarted_driver_accepts_the_zero_while_it_settles():
+    rig = Rig(settle_time=3.0, wait_for_zero=True)
+    rig.run(1.0)
+    rig.core.command_velocity(0.0, 0.0, rig.now)
+    rig.run(3.0)
+    rig.drive(0.15, 0.0, 1.0)
+    assert rig.fake.velocity[0] > 0.1
+
+
+def short_silence(rig):
+    rig.run(1.5)
+
+
+def driver_hangs(rig):
+    rig.now += 30.0         # cmd_vel is handled first afterwards
+
+
+def driver_hangs_and_ticks_first(rig):
+    rig.now += 30.0
+    rig.run(0.1)
+
+
+def driver_hangs_often(rig):
+    for _ in range(10):
+        rig.now += 1.0
+        rig.run(TICK)
+
+
+@pytest.mark.parametrize('gap', [
+    short_silence, driver_hangs, driver_hangs_and_ticks_first, driver_hangs_often])
+def test_a_gap_in_the_command_stream_is_not_a_pause(gap):
+    rig = Rig(settle_time=3.0)
+    rig.drive(0.15, 0.0, 4.0)
+    for _ in range(3):
+        assert rig.core.waiting
+        gap(rig)
+        rig.drive(0.15, 0.0, 1.0)
+        assert not rig.core.moving and rig.fake.velocity == [0.0, 0.0]
 
 
 def test_a_driver_started_by_hand_follows_the_first_command():
     rig = Rig(settle_time=3.0)
     rig.run(4.0)
-    assert not rig.core.refusing(rig.now)
+    assert not rig.core.waiting
     rig.drive(0.15, 0.0, 1.0)
     assert rig.fake.velocity[0] > 0.1
 
@@ -393,8 +430,8 @@ def test_garbage_packets_are_counted_not_fatal():
 
 
 @pytest.mark.parametrize('config', [
-    {'max_linear': 0}, {'cmd_timeout': -1}, {'settle_time': -1}, {'settle_time': math.nan},
-    {'coast_time': -0.1},
+    {'max_linear': 0}, {'cmd_timeout': -1}, {'pause_time': 0}, {'settle_time': -1},
+    {'settle_time': math.nan}, {'coast_time': -0.1},
     {'angular_sign': 0}, {'track_width': math.nan},
     {'drive_encoding': 'nope'}, {'heading_source': 'gps'}])
 def test_bad_configuration_is_refused(config):

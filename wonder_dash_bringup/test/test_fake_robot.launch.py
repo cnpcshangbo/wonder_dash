@@ -220,7 +220,7 @@ class TestFakeRobot(unittest.TestCase):
         self.call(SetBool, 'e_stop', data=False)
         self.drive(0.15, 0.0, 1.0)          # still the same stream of commands
         self.assertEqual(self.speed, 0.0)
-        time.sleep(0.7)
+        time.sleep(2.2)
         self.drive(0.15, 0.0, 0.7)
         self.assertGreater(self.speed, 0.05)
 
