@@ -162,6 +162,21 @@ def test_reconnects_without_replaying_old_commands(make_link):
     assert events[1].data == b'connection lost'
 
 
+def test_a_driver_that_hung_for_long_still_hears_of_the_reconnect(make_link):
+    bleak = FakeBleak()
+    link = make_link(bleak)
+    wait(lambda: link.connected)
+    link.poll()
+    bleak.clients[0].drop()
+    wait(lambda: link.sessions == 2 and link.connected)
+    for number in range(2000):
+        bleak.clients[1].notify[protocol.DASH_SENSOR_UUID](None, number.to_bytes(2, 'big'))
+    events = news(link)
+    assert [e.kind for e in events[:2]] == [EventKind.DISCONNECTED, EventKind.CONNECTED]
+    assert events[-1].data == (1999).to_bytes(2, 'big') and len(events) < 600
+    assert link.poll() == []
+
+
 def test_commands_still_waiting_when_the_link_drops_are_discarded(make_link):
     bleak = FakeBleak()
     link = make_link(bleak)

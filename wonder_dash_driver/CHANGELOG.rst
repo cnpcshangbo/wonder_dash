@@ -10,7 +10,7 @@ Forthcoming
 * Stops when ``cmd_vel`` pauses, when the robot is lifted, on an emergency stop, and first of
   all after every connection. Sends only stops for 3 s after connecting.
 * After an interruption, follows ``cmd_vel`` only once it has sent zero or paused for
-  ``pause_time``, 2 s. Time in which the driver itself hung doesn't count.
+  ``pause_time``, 2 s. If the driver itself hangs, that isn't a pause.
 * ``wait_for_zero``: follow ``cmd_vel`` only after its first zero. It always applies when the
   launch file starts a crashed driver again.
 * Warns when Bluetooth drops: the robot may keep moving until the driver has reconnected.

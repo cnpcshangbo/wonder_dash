@@ -34,7 +34,8 @@ class BleLink(Link):
         self._name = name
         self._scan_timeout = scan_timeout
         self._max_backoff = max_backoff
-        self._events = deque(maxlen=512)
+        self._packets = deque(maxlen=512)       # drops the oldest if the driver hangs
+        self._changes = deque()     # connected or disconnected: the driver has to hear of all
         self._pending = deque(maxlen=self.MAX_PENDING)
         self._velocity = None
         self._velocity_stamp = 0.0
@@ -61,9 +62,11 @@ class BleLink(Link):
     def poll(self, now=None):
         """Return the events received since the last call."""
         events = []
-        while self._events:
-            events.append(self._events.popleft())
-        return events
+        # In this order no packet is returned before the connection it came over.
+        for queue in (self._packets, self._changes):
+            while queue:
+                events.append(queue.popleft())
+        return sorted(events, key=lambda event: event.stamp)
 
     def send(self, packet):
         """Queue a command. Dropped while disconnected."""
@@ -251,4 +254,6 @@ class BleLink(Link):
         return receive
 
     def _emit(self, kind, data=b'', took=0.0):
-        self._events.append(Event(time.monotonic(), kind, data, took))
+        change = kind in (EventKind.CONNECTED, EventKind.DISCONNECTED)
+        queue = self._changes if change else self._packets
+        queue.append(Event(time.monotonic(), kind, data, took))

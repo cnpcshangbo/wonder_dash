@@ -363,6 +363,25 @@ def test_a_restarted_driver_accepts_the_zero_while_it_settles():
     assert rig.fake.velocity[0] > 0.1
 
 
+@pytest.mark.parametrize('connections', [1, 2])
+def test_nothing_drives_on_a_connection_that_the_core_has_not_heard_of(connections):
+    rig = Rig()
+    rig.drive(0.15, 0.0, 1.0)
+    for _ in range(connections):
+        rig.fake.drop()
+        rig.fake.start()
+    before = len(rig.fake.received)
+    # The driver hung meanwhile and handles cmd_vel first.
+    assert 'not connected' in rig.core.command_velocity(0.1, 0.5, rig.now)
+    with pytest.raises(MotionRejected, match='not connected'):
+        rig.core.start_motion('linear', 0.1, 0, 0, rig.now)
+    rig.drive(0.15, 0.0, 5.0)
+    assert set(rig.fake.received[before:]) == {STOP_PACKET}
+    rig.run(2.1)
+    rig.drive(0.15, 0.0, 1.0)
+    assert rig.fake.velocity[0] > 0.1
+
+
 def short_silence(rig):
     rig.run(1.5)
 
@@ -430,7 +449,8 @@ def test_garbage_packets_are_counted_not_fatal():
 
 
 @pytest.mark.parametrize('config', [
-    {'max_linear': 0}, {'cmd_timeout': -1}, {'pause_time': 0}, {'settle_time': -1},
+    {'max_linear': 0}, {'cmd_timeout': -1}, {'pause_time': 0.4}, {'pause_time': math.nan},
+    {'settle_time': -1},
     {'settle_time': math.nan}, {'coast_time': -0.1},
     {'angular_sign': 0}, {'track_width': math.nan},
     {'drive_encoding': 'nope'}, {'heading_source': 'gps'}])

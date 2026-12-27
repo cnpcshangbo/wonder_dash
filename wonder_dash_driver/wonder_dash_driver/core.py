@@ -47,6 +47,8 @@ class DriverConfig:
 
     def __post_init__(self):
         """Reject values that would make the robot unsafe or the maths wrong."""
+        if self.pause_time < 0.5:
+            raise ValueError('pause_time below 0.5 s would take a busy computer for a pause')
         for name in ('max_linear', 'max_angular', 'cmd_timeout', 'pause_time', 'sensor_timeout',
                      'packed_linear_lsb', 'packed_angular_lsb', 'linear_accel',
                      'angular_accel', 'wheel_diameter', 'ticks_per_rev', 'track_width'):
@@ -200,7 +202,8 @@ class DashCore:
         """Why the robot must not move right now, or an empty string."""
         if self.estopped:
             return 'emergency stop is active'
-        if not self.link.connected:
+        if not self.link.connected or self.link.sessions != self.reconnects + 1:
+            # Or it is a new connection whose event has not been handled yet.
             return 'robot is not connected'
         if self._settling:
             return f'robot connected less than {self.config.settle_time:g} s ago'

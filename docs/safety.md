@@ -18,7 +18,7 @@ keeps publishing `cmd_vel` doesn't restart the robot after an interruption:
 - After a reconnect, being picked up or the emergency stop, `cmd_vel` has to pause for 2 s
   (`pause_time`) or send zero before the robot follows it again. Commands also stop arriving for
   a moment when a computer is busy, so a shorter gap isn't a pause. If the driver itself hangs,
-  that time doesn't count.
+  that counts as 0.1 s at most.
 - After a crash of the driver, `cmd_vel` has to send zero. A pause isn't enough, because the new
   driver may not hear a running program for a while.
 
