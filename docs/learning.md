@@ -18,6 +18,7 @@ data it leaves behind. [Course](course.md) puts them in an order.
 | [AprilTags](#apriltags) | See obstacles, recognise a place | Program for the first available. A newer version, not here yet, has found tags from the driving robot; steering by them is only simulated. The second is planned |
 | [Sensor fusion](#sensor-fusion) | Combine sensors by how far each can be trusted | Planned |
 | [SLAM](#slam) | Build a map and find yourself in it, at the same time | Planned. **This project does not do SLAM yet** |
+| [Bundle adjustment](#bundle-adjustment) | Adjust the positions of camera and tags together, in pixels | Planned |
 | [Reinforcement learning](#reinforcement-learning) | Learn where to go | Idea |
 
 ## Robot software
@@ -121,6 +122,57 @@ What exists here now is a picture of where the robot believes it has been. If it
 wrong, so is the picture, and nothing corrects it. Seeing exactly what is missing is a good way
 to understand what SLAM is for.
 
+## Bundle adjustment
+
+*Planned; nothing is implemented yet.* Every picture of a tag is a bundle of straight rays, from
+the centre of the camera to the tag's corners. If all positions were right, each ray would cross
+the picture exactly where the corner was found. They never are quite right. So take everything
+that is unknown, where the camera was for each picture and where each tag is, and shift it all
+together until the rays fit the pictures best.
+
+"Best" is counted in pixels. From the assumed positions, calculate where a corner should appear,
+and compare that with where it was found. The gap is the *reprojection error*. Least squares looks
+for the positions that make the sum of its squares smallest.
+
+How it differs from the pose graph planned for [loop
+closure](apriltag-loop-closure.md#the-software):
+
+| | Pose graph | Bundle adjustment |
+|---|---|---|
+| Gets | Each sighting, already turned into a distance and a direction | The corners as found in the picture |
+| Error counted in | Centimetres and degrees | Pixels |
+| Moves | Robot positions; in our design the tags too | Camera positions and all tags or points; the lens values too, if wanted |
+| Work | Little | More, and it grows with the number of points |
+| Good at | Spreading the error of a long drive | The last, fine correction |
+
+They follow each other: loop closure brings the path roughly into place, bundle adjustment refines
+it. From a bad start it can stop at a wrong answer.
+
+Four ideas in it are useful far beyond robots:
+
+1. Weights. Odometry between the pictures helps too, but it counts in centimetres. Half a pixel and
+   half a centimetre can't be added until you say how far each can be trusted. With bad weights the
+   result can be worse than the pose graph it started from.
+2. Outliers. When errors are squared, one corner that is 50 pixels off counts as much as 2,500
+   corners that are 1 pixel off. A robust cost function limits what a wrong one can do.
+3. Tables that are nearly empty, or *sparse*. Least squares fills a table with a row for each
+   measurement and a column for each unknown: how much does this pixel value change when that
+   unknown changes? 300 pictures and six upright tags on a flat floor have 924 unknowns: x, y and
+   heading for each picture; x, y, height and facing direction for each tag. A corner depends on
+   only seven of them, so more than 99% of the table is zeros. A solver made for such tables needs
+   far less time for each step.
+4. A small error isn't the truth. Type in a tag size that is 2% too large, and the whole map grows
+   by 2%, while the rays fit exactly as well as before. Only odometry or a tape can notice.
+
+Does it need a graphics card? Not here: a few hundred pictures with a handful of tags is a small
+problem for an ordinary processor. Graphics cards pay off with [thousands of pictures and very many
+points](https://doi.org/10.1109/CVPR.2011.5995552). The standard overview of the method is [Triggs
+and others, 2000](https://doi.org/10.1007/3-540-44480-7_21); it is written for specialists.
+
+Afterwards they can write down the reprojection error of one corner, say what bundle adjustment
+does that a pose graph doesn't, and explain why a small error in pixels doesn't prove that a
+position is right.
+
 ## Reinforcement learning
 
 *Idea; nothing exists yet.* Instead of writing the rule, let the robot learn it by trying, with a
@@ -151,6 +203,7 @@ its wheels never slip.
 | Phone against odometry | Two paths with a common clock | Rotations, testing on unused data |
 | Obstacles with tags | Pictures, sightings, tape readings | Camera geometry, share found against distance |
 | Loop closure (planned) | Tag sightings, tape crosses | Least squares, outliers |
+| Bundle adjustment (planned) | Tag corners in pixels, tape distances | Weights, outliers, sparse tables |
 
 One real recording is here: [the exploration
 run](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md), 90

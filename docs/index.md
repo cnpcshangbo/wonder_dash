@@ -37,7 +37,7 @@ stops by itself. An earlier version of the program drove here, not the one in th
 
 - [Experiments](experiments.md): step-by-step experiments with a question each
 - [What students learn](learning.md): the ideas behind them
-- [Course](course.md): a route in nine modules
+- [Course](course.md): a route in ten modules
 - [Seeing obstacles](obstacles.md): how the phone's camera finds tagged obstacles
 - [AprilTag loop closure](apriltag-loop-closure.md): the plan for the first loop closure
 - [Research directions](research-directions.md): open questions, none of them answered here

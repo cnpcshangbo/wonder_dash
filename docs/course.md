@@ -19,7 +19,7 @@ course, or a club. For younger children, use it as a demonstration that an adult
 | A broken part stops a team | The simulated robot takes the same commands, so the programming goes on |
 | Every robot behaves differently because it was built differently | Same robot for everyone. Each still needs its own calibration, and that is module 3 |
 | Fast or heavy robots | 0.8 kg, and the driver limits it to 0.2 m/s |
-| The course depends on a big result at the end | Every module ends with its own measurement or program |
+| The course depends on a big result at the end | Every module ends with a measurement of its own |
 
 Low isn't zero. Plan for these:
 
@@ -34,24 +34,25 @@ Low isn't zero. Plan for these:
 
 ## What a team needs
 
-One Dash, one computer with Bluetooth LE, about 2 × 2 m of floor that can be closed off, a
-tape measure, painter's tape, and white and black paper. From module 6 on also a phone; only the
-iPhone 13 has been tried. Two or three students per robot is our guess. [Hardware](hardware.md)
-has the details.
+One Dash, one computer with Bluetooth LE, about 2 × 2 m of floor that can be closed off, a tape
+measure, painter's tape, white and black paper, and a piece of wood. From module 6 on also a
+phone; only the iPhone 13 has been tried. From module 7 on also printed AprilTags. Two or three
+students per robot is our guess. [Hardware](hardware.md) has the details.
 
 ## Modules
 
-| # | Module | Needs | Ready today? |
-|---|---|---|---|
-| 1 | Talk to a robot: topics, services, actions | Simulator | Yes |
-| 2 | First drive, and how it stops | Robot | Yes. The present ROS 2 node still has to be tried on a real robot |
-| 3 | How far did it really go? Odometry | Robot | Yes. We haven't done all of it with a tape ourselves |
-| 4 | What does infrared see? | Robot | Yes. We have one rough run |
-| 5 | Where to go next? Frontier exploration | Simulator, then robot | Yes for the simulator. On a real robot, other versions of our program did four full runs of 90 s and one of 300 s |
-| 6 | Two answers to "where am I?" Wheels and phone | Robot, phone | Yes with our recording. With your own phone: nobody has repeated it |
-| 7 | AprilTags: see an obstacle, recognise a place | Robot, phone | Obstacles: a newer version of the program than the one here has found tags from the driving robot. Nobody has checked their places with a tape, and steering around obstacles is only simulated. Recognising a place: planned |
-| 8 | Combine sensors, and know how sure you are | Recordings | Planned |
-| 9 | Learn to explore: reinforcement learning | Simulator | Idea |
+| # | Module | Ends with this measurement | Needs | Ready today? |
+|---|---|---|---|---|
+| 1 | Talk to a robot: topics, services, actions | Gap between start and end of a square in the simulator | Simulator | Yes |
+| 2 | First drive, and how it stops | How far it rolls on, for each way of stopping | Robot | Yes. The present ROS 2 node still has to be tried on a real robot |
+| 3 | How far did it really go? Odometry | Five squares: the real gap next to the one `odom` claims | Robot | Yes. We haven't done all of it with a tape ourselves |
+| 4 | What does infrared see? | Reading against distance, for three surfaces | Robot | Yes. We have one rough run |
+| 5 | Where to go next? Frontier exploration | Cells covered in 90 s | Simulator, then robot | Yes for the simulator. On a real robot, other versions of our program did four full runs of 90 s and one of 300 s |
+| 6 | Two answers to "where am I?" Wheels and phone | Distance between the two paths, on the half that wasn't used for fitting | Robot, phone | Yes with our recording. With your own phone: nobody has repeated it |
+| 7 | AprilTags: see an obstacle, recognise a place | Tag positions against a tape. Once loop closure works: the error at tape crosses, before and after the correction | Robot, phone, printed tags | Obstacles: a newer version of the program than the one here has found tags from the driving robot. Nobody has checked their places with a tape, and steering around obstacles is only simulated. Recognising a place: planned |
+| 8 | Combine sensors, and know how sure you are | How uncertain the robot says it is, against its real error at tape crosses | Recordings with tape readings | Planned |
+| 9 | Bundle adjustment: move camera and tags together until the pictures fit | Pixel error of sightings kept back for the test, and distances between tags against a tape | Calculated tag corners, then recordings with tape readings | Planned. No program yet, and `tags.py` doesn't record the corners it would need |
+| 10 | Learn to explore: reinforcement learning | Cells covered, next to those of the best simple rule in the same time | Simulator | Idea |
 
 Modules 1 to 4 make a short course that depends on nothing that is missing. Each module takes one
 or two sessions, by estimate. [Experiments](experiments.md) has the procedures and
@@ -63,7 +64,7 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
   [Quickstart](https://github.com/cnpcshangbo/wonder_dash/blob/main/README.md#quickstart). List
   its topics, watch `odom` and send it 0.5 m forward. Then write a program that drives a square
   with the two actions.
-- Hand in: the program, and a plot of the path from `odom`.
+- Hand in: the program, a plot of the path from `odom`, and the gap between its start and its end.
 - Think about: the path closes to about a millimetre. The simulated robot never slips, so where
   does that millimetre come from? What will a real floor add?
 
@@ -112,7 +113,7 @@ or two sessions, by estimate. [Experiments](experiments.md) has the procedures a
 - Hand in: the distance between the paths over time, on the half that wasn't used for fitting.
 - Think about: if they agree, are they right? What would a tape measure add?
 
-### 7 to 9. Not ready
+### 7 to 10. Not ready
 
 The first half of module 7 can be tried with paper, tape and a phone: [Seeing
 obstacles](obstacles.md). The rest is planned: [AprilTag loop closure](apriltag-loop-closure.md)
@@ -121,6 +122,34 @@ piece already: the simulated robot in `fake.py` works without ROS and can run fa
 time. `simulate.py` in
 [exploration/](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README.md) adds
 walls and boxes. An environment for training still has to be written.
+
+#### 9. Bundle adjustment, in outline
+
+It comes after loop closure, which gives it a good start, and after module 8, because everything
+depends on how far each sensor is trusted. [The idea](learning.md#bundle-adjustment).
+
+- Do: Invent a drive with six tags, and calculate where their corners appear in each picture; no
+  images are needed. Add half a pixel of noise to the corners and some drift to the odometry. Now
+  forget the true positions. Run the pose graph from module 7, then find each tag's height and
+  facing direction, trying several starting angles: a small flat tag can look nearly the same at
+  two different tilts. From there, refine path and tags together with least squares, for example
+  SciPy's `least_squares`. The first picture stays fixed, and odometry links neighbouring
+  pictures, because some show no tag. Then:
+  - Shift one sighting in twenty by up to 80 pixels and solve again. Now give each corner that fits
+    badly less weight, solve once more, and repeat until the positions hardly change. The weights of
+    the odometry stay as they are. Write that loop yourself: the robust costs built into
+    `least_squares` can get stuck here.
+  - Set up a single step of the solution (the normal equations) and solve it twice, as a full matrix
+    and with a sparse solver such as SciPy's `spsolve`. The answers must agree. Plot both times for
+    50 to 400 pictures.
+  - At the end take a real recording, and keep some sightings back for the test.
+- Hand in: the largest position error of odometry, pose graph and bundle adjustment on the same
+  invented drive, also with the shifted sightings, before and after reweighting; the plot of the
+  times; the reprojection error of the sightings kept back; the distances between the real tags,
+  next to those from a tape.
+- Think about: make every tag 2% too large and solve again, once with odometry and once with hardly
+  any. What do the pixels say? What would a tape say?
+- Missing today: the program, and a recording that holds the corners in pixels.
 
 ## Grade the evidence, not the robot
 

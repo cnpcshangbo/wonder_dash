@@ -207,7 +207,8 @@ A tidier-looking map isn't evidence.
 ## What it would not be
 
 Even if all stages pass, this is SLAM with printed markers on a flat floor. It would not show loop
-closure in an unprepared room, a 3D map or bundle adjustment.
+closure in an unprepared room, a 3D map or [bundle
+adjustment](learning.md#bundle-adjustment).
 
 ## References
 

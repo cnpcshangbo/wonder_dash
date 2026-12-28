@@ -13,7 +13,7 @@ exists, what is missing, and a first test that could also fail.
 |---|---|
 | Done | Driver for one robot. Six recorded [exploration runs](results-exploration.md), four of them over the full 90 s, with the phone's position recorded beside them. The [data of one](https://github.com/cnpcshangbo/wonder_dash/blob/main/data/frontier-run2/README.md) is published. Later runs of up to 300 s, the longest with printed tags found while driving |
 | Only simulated | The rule `soonest`, which counts the time to turn. Steering around [obstacles with printed tags](obstacles.md) |
-| Planned | AprilTag loop closure, sensor fusion |
+| Planned | AprilTag loop closure, sensor fusion, bundle adjustment |
 | Not started | Learned exploration, any study with students, a second robot |
 
 One robot and a handful of runs can't support a paper. Every direction below needs repeated runs

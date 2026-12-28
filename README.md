@@ -52,7 +52,7 @@ program drove here, not the one in this repository.
 | Finding printed tags with the phone's camera | Worked in a real run, with a newer version than the one here: six [tags](docs/obstacles.md) found while Dash drove, from up to 2.7 m away. Nobody has measured yet whether their places on the map are right |
 | Steering around obstacles | Only simulated. Every obstacle needs a printed tag on each side; one without a tag goes unseen, except by infrared at the last few centimetres, and not always then |
 | Phone pose from ARKit | Recorded, compared with the odometry afterwards, and used to put tags on the map. It isn't fused |
-| Loop closure, sensor fusion, 3D map | Planned |
+| Loop closure, sensor fusion, bundle adjustment, 3D map | Planned |
 
 **So this is not a SLAM system yet.** The map rests on odometry alone, and nothing corrects its
 drift. The numbers behind this table are in [Measured results](docs/results.md).
@@ -135,7 +135,7 @@ in [`docs/`](docs) here:
 |---|---|
 | [Measured results](docs/results.md) | The numbers, and how sure we are of each |
 | [Experiments](docs/experiments.md) | Step-by-step experiments: odometry, infrared, exploration, phone against odometry, obstacles |
-| [Course](docs/course.md) | A route in nine modules, with what is ready and what is not |
+| [Course](docs/course.md) | A route in ten modules, with what is ready and what is not |
 | [Seeing obstacles](docs/obstacles.md) | How the phone's camera finds tagged obstacles, and why infrared is not enough |
 | [Architecture](docs/architecture.md) | The packages and the folders outside them |
 | [Research directions](docs/research-directions.md) | Open questions this platform could help with |
