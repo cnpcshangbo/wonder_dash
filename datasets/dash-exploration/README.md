@@ -11,6 +11,25 @@ mind. The tag observations also work for loop-closure and bundle
 adjustment exercises, and the labelled failures (bump, knocked, camera
 silence) are there for failure-recovery work.
 
+## Companion video
+
+Four A/B runs also have dual-view video: the phone's first-person view
+and a fixed room view. Three of them are in this dataset
+(gain-session1 is run-027, curves-session1 is run-028, nearest-session2
+is run-029); the fourth, gain-session5, is a later run whose numeric
+logs aren't included here. The phone view has per-frame timestamps on
+this dataset's clock; the room view is only roughly aligned, so check
+it against visible motion before syncing the two. Faces are blurred; a
+cat that walked through curves-session1 is kept and labelled as a
+dynamic obstacle. The video is too large for
+this repository, so it lives in two places:
+
+- Hugging Face: <https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video>
+- Zenodo: <https://doi.org/10.5281/zenodo.25737084> (DOI 10.5281/zenodo.25737084)
+
+Of the four video runs, only gain-session1 and curves-session1 count
+toward the formal experiment.
+
 ## What's in here
 
 `index.csv` and `index.json` list one row per run: mode, floor size, time
@@ -70,8 +89,9 @@ and tag records continue 2.4 to 5.1 s past the end of exploration. Wall-clock ti
 calendar date is kept. Runs are renamed `run-001` to `run-033` in
 chronological order.
 
-There's no video or image data here. Phone and OBS recordings stayed out
-at the source. Raw BLE packets and command logs aren't included. Phone positions do
+There's no video or image data in this folder. Three runs here (plus one later run) have processed
+video in the companion release above; the raw phone and OBS recordings
+stayed out at the source. Raw BLE packets and command logs aren't included. Phone positions do
 appear as derived fields (`ar`/`phone` in snapshots, `ar_traj` in
 summaries, `camera` in tag records), in the same start-relative frame. We grepped every included file for household,
 network, and personal-name terms and inventoried the file types; only

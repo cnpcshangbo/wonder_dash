@@ -139,6 +139,7 @@ in [`docs/`](docs) here:
 | [Seeing obstacles](docs/obstacles.md) | How the phone's camera finds tagged obstacles, and why infrared is not enough |
 | [Architecture](docs/architecture.md) | The packages and the folders outside them |
 | [Research directions](docs/research-directions.md) | Open questions this platform could help with |
+| [Exploration dataset](datasets/dash-exploration/README.md) | 33 real runs, most with pre-run predictions, CC BY 4.0. Three of them (plus one later run) also have dual-view video on [Hugging Face](https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video) and [Zenodo](https://doi.org/10.5281/zenodo.25737084) |
 
 ## Develop
 
