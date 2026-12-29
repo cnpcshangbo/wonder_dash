@@ -1,0 +1,93 @@
+# Dash Exploration Dataset
+
+Thirty-three real-robot exploration runs with a Wonder Workshop Dash and a
+phone camera, collected 2026-12-26 to 2026-12-28 in one indoor room.
+AprilTags on the walls and objects act as landmarks. Most runs carry a
+prediction or hypothesis written before the robot drove. The A/B runs
+(run-027 to run-033) have frozen numeric intervals you can score against
+the outcome; some middle runs only carry a short label pointing at a plan
+file that isn't included. That's the main use we had in
+mind. The tag observations also work for loop-closure and bundle
+adjustment exercises, and the labelled failures (bump, knocked, camera
+silence) are there for failure-recovery work.
+
+## What's in here
+
+`index.csv` and `index.json` list one row per run: mode, floor size, time
+cap, the pre-run prediction, explored seconds, covered cells, path length,
+end reason, and camera-wait count. `stats.json` counts modes and end
+reasons.
+
+Each `runs/run-NNN/` folder holds:
+
+- `meta.json`: configuration plus the prediction written before the run.
+  Early runs use `hypothesis`/`predicted`/`supported`/`refuted` fields.
+- `summary.json`: end reason, duration, covered cells and area, path
+  length, final position (`final_xy`), camera waits, the final occupancy grid, and mapped
+  AprilTag landmarks or obstacles when tag recording was on.
+- `events.jsonl`: goals, tag sightings, avoids, bumps, camera waits and
+  recoveries, each with a relative timestamp.
+- `snapshots.jsonl`: pose, phase, goal, infrared readings, coverage,
+  phone-pose gap, tag estimates, and grids over time. Phase strings in
+  early runs are in Chinese, as the explorer printed them.
+- `odometry.csv`: pose and coverage pulled out of the snapshots for quick
+  loading.
+- `tags.jsonl`: AprilTag observations, present in 16 of the 33 runs.
+  Earlier runs didn't record tags.
+
+## How the runs were collected
+
+The robot starts at the centre of a square floor area (`floor_m`, mostly
+2.0 m) and the occupancy grid uses 0.05 m cells. Four goal rules appear.
+`nearest` picks the closest frontier. `gain` picks the goal with the most
+new cells per second, predicted from measured speeds. `gain+curves` drives
+arcs instead of turning then driving. `gain+avoid` routes around
+AprilTag-marked obstacle discs. The 17 `early-explore` runs predate the
+goal-rule field and mostly iterate on heading and bounds handling.
+
+A phone mounted on the robot streams camera frames and ARKit pose.
+AprilTags are 65 mm tag36h11. Ids 1, 3, 4, 5, 6, 7 are wall landmarks;
+ids 0 and 2 mark obstacles. The obstacle radius is 0.15 m in
+runs 018 to 022 and 0.30 m from run-023 on; check `meta.json` per run.
+Ids 0 and 7 were configured but never observed in these runs. Safety stops cover
+sustained bump, knocked detection (the robot turned without its wheels),
+infrared thresholds, and camera or pose silence with stop-and-wait
+recovery.
+
+The A/B runs (run-027 to run-033) used frozen 90 s predictions: gain 554
+(498 to 614) cells, curves 602 (482 to 639), nearest 180 (154 to 214).
+Measured: gain 608, 582, 614; curves 647, 627, 636; nearest 161. All of
+them landed inside the interval or just above it.
+
+## Coordinates, time, and privacy
+
+Poses are relative to each run's start, and landmark coordinates use the
+same start-relative frame. There's no absolute location in the data.
+Timestamps are relative seconds from exploration start (`t` in the jsonl
+files, `t_rel_s` in `odometry.csv`), all on one clock per run. Records from the prepare phase before exploration start carry negative
+`t` (tag records in all 16 tag runs, plus one bump event in run-021),
+and tag records continue 2.4 to 5.1 s past the end of exploration. Wall-clock times were removed and only the
+calendar date is kept. Runs are renamed `run-001` to `run-033` in
+chronological order.
+
+There's no video or image data here. Phone and OBS recordings stayed out
+at the source. Raw BLE packets and command logs aren't included. Phone positions do
+appear as derived fields (`ar`/`phone` in snapshots, `ar_traj` in
+summaries, `camera` in tag records), in the same start-relative frame. We grepped every included file for household,
+network, and personal-name terms and inventoried the file types; only
+`.json`, `.jsonl`, `.csv`, and this README are present.
+
+## Limitations
+
+One room, one robot, 33 runs, about 37 minutes of explored time. This
+isn't a training-scale corpus; it works best as a calibration and
+validation set. Odometry drifts and the phone pose is a reference, not
+ground truth. Nobody has tape-measured the landmark positions yet.
+Run-010 has no summary and empty event/snapshot files; the reason
+wasn't recorded. Run-011 is the labelled connection-failure episode. Early runs used evolving code; where
+`meta.json` carries a source hash, it identifies the explorer version.
+
+## License
+
+CC BY 4.0. The wonder_dash code is Apache-2.0. If you use the data,
+cite the wonder_dash repository.
