@@ -26,7 +26,7 @@ Low isn't zero. Plan for these:
 | What can happen | What to do |
 |---|---|
 | The robot keeps driving when Bluetooth or the program fails | Closed-off floor, an adult or partner within reach. Read [Safety](safety.md) with the students |
-| New Bluetooth connections drop; five of our first ten did | Allow time, start again. The driver waits 3 s before it moves |
+| New Bluetooth connections drop; five of our first ten did, and three of five on 2026-12-28 | Allow time, start again. The driver waits 3 s before it moves |
 | Two teams drive each other's robots | One network number per team, and each robot's own `address`. See [Install](install.md#keep-robots-apart-on-one-network) |
 | Many robots in one room | Not tried. Test it before the first lesson |
 | The maker changes the robot's software | Dash's protocol isn't official. Test after every update of the robot |
@@ -44,7 +44,7 @@ students per robot is our guess. [Hardware](hardware.md) has the details.
 | # | Module | Ends with this measurement | Needs | Ready today? |
 |---|---|---|---|---|
 | 1 | Talk to a robot: topics, services, actions | Gap between start and end of a square in the simulator | Simulator | Yes |
-| 2 | First drive, and how it stops | How far it rolls on, for each way of stopping | Robot | Yes. The present ROS 2 node still has to be tried on a real robot |
+| 2 | First drive, and how it stops | How far it rolls on, for each way of stopping | Robot | Yes. We've timed the stop after the last command; how far it rolls on has yet to be measured with a tape |
 | 3 | How far did it really go? Odometry | Five squares: the real gap next to the one `odom` claims | Robot | Yes. We haven't done all of it with a tape ourselves |
 | 4 | What does infrared see? | Reading against distance, for three surfaces | Robot | Yes. We have one rough run |
 | 5 | Where to go next? Frontier exploration | Cells covered in 90 s | Simulator, then robot | Yes for the simulator. On a real robot, other versions of our program did four full runs of 90 s and one of 300 s |

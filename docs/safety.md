@@ -49,8 +49,10 @@ What the driver does about it:
   the robot can't be found by searching. Without `address`, run
   `bluetoothctl disconnect <address>` or pick the robot up. The emergency stop is off
   after a restart.
-- New connections drop: five of our first ten did, all within 2.0 to 2.6 s of
-  connecting, cause unknown. So the driver sends only stops for the first 3 s.
+- New connections drop: five of our first ten did and three of five on 2026-12-28, all within
+  2.0 to 2.6 s of connecting, cause unknown. So the driver sends only stops for the first 3 s. On
+  2026-12-28 it connected again by itself each time and the robot stood still, but no program was
+  asking it to move. The wait hasn't been tested against a command on a real robot yet.
 
 Drive only where a runaway robot is safe, stay within reach, and be ready to pick it up.
 The infrared sensors do not stop the robot, and it can't see stairs or table edges.

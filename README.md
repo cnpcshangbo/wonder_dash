@@ -45,7 +45,7 @@ program drove here, not the one in this repository.
 
 | | State |
 |---|---|
-| Drive, sensors, lights and sounds through ROS 2 | Works. An older version drove one real Dash on 2026-12-25; the present ROS 2 node has only run with the simulated robot. Its Bluetooth part drove the real one for 300 s and 79 s on 2026-12-27, but inside the exploration program and without ROS. We've since changed how that part handles a reconnect |
+| Drive, sensors, lights and sounds through ROS 2 | Works. The present driver has made [six short moves](docs/results-driver.md#the-present-driver) with one real Dash, on 2026-12-28: straight on, left and right, about 3 seconds each, and it stopped by itself every time. Lights, sounds and driving a given distance have only been tried on the robot with an older version |
 | Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
 | Odometry | Works, with a wheel size that comes from a single measurement |
 | Frontier exploration | Real runs of up to [300 s](docs/results-exploration.md#two-runs-in-the-evening), all with other versions; the one here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
@@ -58,7 +58,7 @@ program drove here, not the one in this repository.
 drift. The numbers behind this table are in [Measured results](docs/results.md).
 
 You need one Dash, a computer with Bluetooth LE, and, for pose and camera, a phone held sideways
-on the tail with rubber bands. Nothing has to be assembled, soldered or printed.
+on its front with rubber bands. Nothing has to be assembled, soldered or printed.
 [Hardware](docs/hardware.md) explains the mounting and which app to use.
 
 ## Quickstart

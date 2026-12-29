@@ -5,8 +5,8 @@ documents link to them.** A file that still says `WONDER_DASH_PLACEHOLDER` hasn'
 
 | File | Shows | Size | Status |
 |---|---|---|---|
-| `banner.png` | Robot with phone, next to its map | 1600 × 500, under 500 kB | Done. Photo of 2026-12-25, map of 2026-12-26 |
-| `phone-mount.jpg` | The phone in its rubber bands | 800 × 500 | Done, 2026-12-25 |
+| `banner.png` | Robot with phone, next to its map | 1600 × 500, under 500 kB | Done. Photo of 2026-12-25 with the phone the wrong way round, map of 2026-12-26 |
+| `phone-mount.jpg` | The phone in its rubber bands, still the wrong way round | 800 × 500 | 2026-12-25. To be replaced |
 | `demo-exploration.gif` | An exploration run: fixed camera on the left, map on the right | 800 × 450, 22 s, under 5 MB | Done, from the run of 2026-12-27 |
 | `demo-three-views.gif` | An exploration run: fixed camera, phone on the robot, map | 800 × 500, 18 s, under 5 MB | Done, from the first half of another run of 2026-12-27 |
 | `demo-phone-onboard.gif` | The phone's view of a printed tag, close up | 480 × 360, 10 s, 2 MB | Done |

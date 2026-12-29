@@ -22,8 +22,11 @@ Good to know:
 - `x`, `y` and `heading` in `robot.csv` are in the robot's own axes. `x` and `y` do not start at
   0; in `program.csv` they do.
 - One encoder tick is about 0.192 mm, by one camera measurement, give or take 3%.
-- `ir_1`, `ir_2` (front) and `ir_rear` are raw: 0 is nothing, 255 the most. The phone covers the
-  rear one.
+- `ir_1`, `ir_2` (front) and `ir_rear` are raw: 0 is nothing, 255 the most. The rear one is rarely
+  exactly 0, here and in other runs, and we don't know why. An earlier version of this page blamed
+  the phone. That doesn't fit, because the phone sits on the front. We have no picture from that
+  day. But the recordings show its camera pointing the way Dash drove, and its lens in the same
+  place, within about 3 cm, as on 2026-12-27, when the pictures show it on the front.
 - In `phone.csv`, `z` points up. The recording app puts it that way; ARKit itself uses `y`.
 - `tracking` is the app's tracking state. It stayed at the same value for the whole run, also
   while the position shifted by 5 cm.
