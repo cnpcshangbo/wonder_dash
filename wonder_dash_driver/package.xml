@@ -6,6 +6,7 @@
   <description>ROS 2 driver for the Wonder Workshop Dash robot over Bluetooth LE, with a simulated robot. Unofficial, not affiliated with Wonder Workshop.</description>
   <maintainer email="cnpcshangbo@gmail.com">Bo Shang</maintainer>
   <license>Apache-2.0</license>
+  <license file="LICENSE-MIT">MIT</license>
 
   <url type="repository">https://github.com/cnpcshangbo/wonder_dash</url>
   <url type="bugtracker">https://github.com/cnpcshangbo/wonder_dash/issues</url>
