@@ -97,6 +97,83 @@ summaries, `camera` in tag records), in the same start-relative frame. We greppe
 network, and personal-name terms and inventoried the file types; only
 `.json`, `.jsonl`, `.csv`, and this README are present.
 
+## Data quality gates
+
+We are defining three data quality gates to record whether a run passes
+basic checks before anyone trains on it. The definitions go here so later
+dataset and model versions can say exactly which version of the gates
+they used.
+
+| Gate | Question it asks | Fields already in this dataset |
+|---|---|---|
+| Completeness | Are the run's logs, video (where video is claimed) and timestamps all present, and do they cover the whole run? | The per-run files listed above; `has_summary`, `has_tags` and `camera_waits` in `index.csv`/`index.json`; `recording_failed` and `phone` in `summary.json`; `wait` and `phone_lost` entries in `events.jsonl` |
+| Consistency | Do the sensors agree with each other in space and time? | `phone_gap_m` and `phone_turn_deg` in `summary.json` and `snapshots.jsonl`, present in 16 of the 33 runs (phone pose against wheel odometry); knocked end reasons in `summary.json` and the index; tag timestamps in `tags.jsonl` |
+| Predictive consistency | Was a prediction written before the run, and does the outcome land inside the interval it stated? | `prediction` in `meta.json` for the later runs, `hypothesis`/`predicted` for the early ones; `covered_cells` in `summary.json` and the index, which is what the A/B intervals predict |
+
+Three cautions: The phone pose is a reference, not
+ground truth, so a large `phone_gap_m` says the two disagree without saying
+which one is wrong. And the room-view video in the companion release is only
+roughly aligned in time, as noted above, so it can't carry a tight
+consistency check by itself. Completeness also varies in ways you can
+already see: run-010 has no summary and empty event and snapshot files, and
+only 16 of the 33 runs have tag records. Those are facts about the files,
+not gate verdicts.
+
+Predictive consistency needs two more cautions of its own. A run that lands
+outside its interval means the prediction was wrong, not that the recording
+is bad, so a predictive miss on its own won't drop a run from training; gate
+v1 has to say how, if at all, predictive status affects training selection,
+and until then it is recorded separately from the other two gates. Also,
+the public files can't prove a prediction was written before the run,
+because wall-clock times were removed. For these 33 runs that order rests
+on our statement. Gate v1 must name the evidence it accepts for future
+runs, and runs with no stated interval get `not_applicable` for this gate
+rather than a pass or a fail. The same value covers consistency for runs
+without the sensor data that gate needs.
+
+### Status and versioning
+
+The definitions above are **gate v0**, dated 2026-12-29. Gate v0 sets no
+numeric thresholds, and no run in this release has a formal pass or fail
+verdict under any gate. If a run has no gate record, read that as "not
+checked", never as "passed".
+
+Gate v1 will be the first version that freezes numeric thresholds (for
+example, how much missing log data or camera silence completeness tolerates,
+and how large `phone_gap_m` may get) and publishes a verdict for each run.
+When that happens, the index becomes the primary record, because every run
+has an index row even when it has no `summary.json` (run-010 doesn't).
+`index.csv`/`index.json` will gain `gate_version`, `gate_completeness`,
+`gate_consistency`, `gate_predictive`, `gate_checked_on` and `gate_notes`
+columns/fields. Each gate gets one of `pass`, `fail`, `not_checked` or
+`not_applicable`; the notes column carries the short reason when a gate fails. Where a run does have a
+`summary.json`, a `quality_gates` object there will mirror the index row,
+and the two have to agree. Model cards for models trained on this data
+should state the gate version and the per-run status of their training
+runs the same way.
+
+This section is the canonical changelog for the gates. A change to a
+definition or a threshold gets a dated entry here and a new version number:
+definition-only changes before thresholds freeze become gate v0.1, v0.2 and
+so on, and gate v1 stays reserved for the first frozen thresholds with
+per-run verdicts. Verdicts keep the version label they were judged under,
+so a run judged under gate v1 doesn't silently become a gate v2 run when
+the definitions move.
+
+- 2026-12-29, gate v0: initial definitions of the three gates. No numeric
+  thresholds, no per-run verdicts.
+
+### Planned test of the gates themselves
+
+Definitions alone don't show the gates help. The test we plan is to train
+the same model recipe twice, once on runs that pass the gates and once on
+a same-sized set drawn without regard to gate status, holding out the same
+runs from both,
+and then drive both policies on the real robot under the same conditions.
+That needs gate v1 verdicts first, plus enough runs to draw both training sets. It hasn't been done, and nothing in this dataset should be read as
+evidence that gate-filtered training works better. We'll publish the result
+either way when it exists, including if the gates make no difference.
+
 ## Limitations
 
 One room, one robot, 33 runs, about 37 minutes of explored time. This

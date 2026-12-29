@@ -141,6 +141,31 @@ in [`docs/`](docs) here:
 | [Research directions](docs/research-directions.md) | Open questions this platform could help with |
 | [Exploration dataset](datasets/dash-exploration/README.md) | 33 real runs, most with pre-run predictions, CC BY 4.0. Three of them (plus one later run) also have dual-view video on [Hugging Face](https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video) and [Zenodo](https://doi.org/10.5281/zenodo.25737084) |
 
+## Data quality gates
+
+We are adding three data quality gates for the runs we publish, so a later
+training set can say which runs were checked and how. Completeness asks
+whether the logs, timestamps and, where video is claimed, the video for a
+run are all there. Consistency asks whether the sensors agree with each
+other in space and time, for example how far the phone pose sits from the
+wheel odometry (`phone_gap_m`). Predictive consistency asks whether a
+prediction was written before the run and whether the outcome landed
+inside the interval it stated.
+
+The current definitions are **gate v0**, dated 2026-12-29, and they live in
+the [dataset README](datasets/dash-exploration/README.md#data-quality-gates).
+Gate v0 is definitions only. No run in the current dataset has a formal
+pass or fail verdict yet, and no model we have published was filtered by
+these gates. Gate v1 will be the first version with frozen numeric
+thresholds and a verdict recorded for each run. Changes to a definition or a threshold
+get dated entries in that same dataset section, and older verdicts keep the
+version label they were judged under.
+
+We also plan to test whether the gates improve training: train the same
+recipe on runs that pass the gates and on a same-sized set drawn without
+regard to gate status, then drive both policies on the real robot. That comparison hasn't been run. Until it has, treat the
+gates as bookkeeping that makes later tests possible, not as a proven filter.
+
 ## Develop
 
 ```bash
