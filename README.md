@@ -35,8 +35,8 @@
 Drive a Wonder Workshop Dash robot from ROS 2. Strap a phone to it with rubber bands, and you can
 teach and test odometry, mapping and exploration with the pair. There's nothing to build.
 
-**Documentation: <https://cnpcshangbo.github.io/wonder_dash/>** — results, experiments, course
-and research notes live there, so this README stays short.
+**Documentation: <https://cnpcshangbo.github.io/wonder_dash/>** has the results, experiments, course
+and research notes, so this README stays short.
 
 [Demo](#demo) · [What works](#what-works-today) · [Quickstart](#quickstart) ·
 [Results](docs/results.md) · [Safety](docs/safety.md) · [Cite](#cite)
@@ -72,7 +72,7 @@ program drove here, not the one in this repository.
 
 | | State |
 |---|---|
-| Drive, sensors, lights and sounds through ROS 2 | Works. The present driver has made [six short moves](docs/results-driver.md#the-present-driver) with one real Dash, on 2026-12-28: straight on, left and right, about 3 seconds each, and it stopped by itself every time. Lights, sounds and driving a given distance have only been tried on the robot with an older version |
+| Drive, sensors, lights and sounds through ROS 2 | Works. The driver of release 0.1.0 has made [six short moves](docs/results-driver.md#the-driver-of-release-010) with one real Dash, on 2026-12-28: straight on, left and right, about 3 seconds each, and it stopped by itself every time. Since then `main` has a new way to find the robot, and that part hasn't met a real one yet. Lights, sounds and driving a given distance have only been tried on the robot with an older version |
 | Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
 | Odometry | Works, with a wheel size that comes from a single measurement |
 | Frontier exploration | Real runs of up to [300 s](docs/results-exploration.md#two-runs-in-the-evening), all with other versions; the one here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
@@ -92,8 +92,8 @@ on its front with rubber bands. Nothing has to be assembled, soldered or printed
 
 | Route | Status |
 |---|---|
-| Source (git clone + colcon) | Available now — see Quickstart below |
-| Docker / Podman | Available now — see Quickstart below |
+| Source (git clone + colcon) | Available now, see Quickstart below |
+| Docker / Podman | Available now, see Quickstart below |
 | ROS 2 Rolling / Jazzy index (source) | Merged into rosdistro; ROS Index page syncing |
 | apt (`ros-rolling-wonder-dash-*`) | Bloom release in review |
 | Humble / Kilted / Lyrical index | Pull requests open |

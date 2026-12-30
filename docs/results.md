@@ -12,11 +12,11 @@ the robot's own claim, the table says so.
 
 | What | Result | How sure |
 |---|---|---|
-| Sensor rate | 25.0 per second, longest gap 0.12 s in 60 s | Noted by the tester, not recorded. Two recorded runs of the present driver had gaps of up to 0.20 and 0.32 s. The six exploration runs had gaps of up to 0.48 s, the two later ones up to 0.7 s |
+| Sensor rate | 25.0 per second, longest gap 0.12 s in 60 s | Noted by the tester, not recorded. Two recorded runs of the 0.1.0 driver had gaps of up to 0.20 and 0.32 s. The six exploration runs had gaps of up to 0.48 s, the two later ones up to 0.7 s |
 | One encoder tick | 0.192 mm, give or take 0.005 | One run on camera |
 | Drive 0.5 m | 0.496 m | Its own claim, one run, with an older wheel size that reads 7% longer |
 | Drive a 0.5 m square | Ends 0.176 m from the start | Its own claim, older wheel size; the real gap was not measured |
-| Standing still after the last `cmd_vel` | 0.7 to 0.9 s | Six moves with the [present driver](results-driver.md#the-present-driver), recorded, by the robot's own sensors. 0.5 s of it is the driver waiting |
+| Standing still after the last `cmd_vel` | 0.7 to 0.9 s | Six moves with the [0.1.0 driver](results-driver.md#the-driver-of-release-010), recorded, by the robot's own sensors. 0.5 s of it is the driver waiting |
 | New Bluetooth connections | 5 of 10 dropped within 2.6 s, and 3 of 5 three days later | Logged, cause unknown. The driver waits 3 s |
 | Exploration, 90 s | 163 to 189 cells of 5 cm covered (0.41 to 0.47 m²), path 2.0 to 2.2 m | Four full runs, by odometry |
 | Does it drive towards its goals? | 0.98 to 1.00 m closer per metre driven | Same runs. Median over stretches of half a second |

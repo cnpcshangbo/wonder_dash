@@ -1,10 +1,14 @@
 # Driver tests on a real robot
 
-## The present driver
+## The driver of release 0.1.0
 
-One Dash, 2026-12-28, ROS 2 Jazzy in a container on Fedora, a phone on the front. The driver is the
-one in this repository. Both runs were recorded, the second one filmed as well. Distances and angles
-are the robot's own; no tape was used, and nobody has repeated this independently.
+One Dash, 2026-12-28, ROS 2 Jazzy in a container on Fedora, a phone on the front. The driver
+was commit 2c5eec8, and release 0.1.0 has the same driver code. Both runs were recorded, the second
+one filmed as well. Distances and angles are the robot's own; no tape was used, and nobody has
+repeated this independently.
+
+The driver on `main` has changed since. With no `address` set, it now compares all the robots it
+hears and skips a Dot or a Cue (commit 9b3e260). That part has only been tested without a robot.
 
 | # | Test | First run | Second run |
 |---|---|---|---|
