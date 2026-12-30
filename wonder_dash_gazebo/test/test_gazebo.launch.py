@@ -149,9 +149,12 @@ class TestGazebo(unittest.TestCase):
         while not all(topic in self.latest for topic in RANGE_TOPICS):
             if time.monotonic() >= end:
                 missing = [t for t in RANGE_TOPICS if t not in self.latest]
-                self.skipTest(
-                    f'range streams unavailable (rendering?): missing '
-                    f'{missing}')
+                if len(missing) == len(RANGE_TOPICS):
+                    self.skipTest(
+                        'no range streams available (rendering?)')
+                # Some streams flow, so rendering works; a missing one
+                # is a sensor/bridge regression, not a skip.
+                self.fail(f'range streams missing: {missing}')
             time.sleep(0.05)
 
         for topic in RANGE_TOPICS:
