@@ -16,7 +16,10 @@ GO = protocol.encode_drive_packed(100, 0)
 class FakeBleak:
     """Implements the few bleak calls that BleLink makes."""
 
-    def __init__(self, visible=True):
+    def __init__(self, visible=True, robots=None):
+        # robots: (name, address, rssi) rows the scan reports, all
+        # advertising the Wonder service. Default: one Dash.
+        self.robots = robots
         self.visible = visible
         self.clients = []
         self.scans = 0
@@ -26,18 +29,41 @@ class FakeBleak:
         outer = self
 
         class Scanner:
+            """Reports the fake robots to the detection callback at once."""
+
+            def __init__(self, callback=None):
+                self.callback = callback
+
+            async def __aenter__(self):
+                outer.scans += 1
+                rows = outer.robots
+                if rows is None:
+                    rows = [('Dash', 'AA:BB:CC:DD:EE:FF', -60)] if outer.visible else []
+                for name, address, rssi in rows:
+                    device = SimpleNamespace(address=address, name=name)
+                    adv = SimpleNamespace(
+                        service_uuids=[protocol.SERVICE_UUID.upper()],
+                        local_name=name, rssi=rssi)
+                    self.callback(device, adv)
+                other = SimpleNamespace(address='11:22:33:44:55:66', name='Toaster')
+                self.callback(other, SimpleNamespace(
+                    service_uuids=[], local_name=None, rssi=-40))
+                return self
+
+            async def __aexit__(self, *_):
+                pass
 
             @staticmethod
-            async def find_device_by_filter(filterfunc, timeout):
+            async def find_device_by_address(address, timeout):
                 outer.scans += 1
+                rows = outer.robots
+                if rows is None:
+                    rows = [('Dash', 'AA:BB:CC:DD:EE:FF', -60)] if outer.visible else []
+                for name, addr, _rssi in rows:
+                    if addr.upper() == address.upper():
+                        return SimpleNamespace(address=addr, name=name)
                 await asyncio.sleep(0.01)
-                device = SimpleNamespace(address='AA:BB:CC:DD:EE:FF', name='Dash')
-                other = SimpleNamespace(address='11:22:33:44:55:66', name='Toaster')
-                adv = SimpleNamespace(service_uuids=[protocol.SERVICE_UUID.upper()],
-                                      local_name=None)
-                blank = SimpleNamespace(service_uuids=[], local_name=None)
-                assert not filterfunc(other, blank)
-                return device if outer.visible and filterfunc(device, adv) else None
+                return None
 
         class Client:
 
@@ -240,7 +266,7 @@ def test_a_failed_write_leads_to_a_reconnect(make_link):
 
 def test_keeps_trying_when_no_robot_or_connect_fails(make_link):
     bleak = FakeBleak(visible=False)
-    link = make_link(bleak, max_backoff=0.5)
+    link = make_link(bleak, max_backoff=0.5, scan_timeout=0.5)
     wait(lambda: bleak.scans >= 2)
     assert not link.connected and link.poll() == []
     bleak.connect_error = RuntimeError('le-connection-abort-by-local')
@@ -298,7 +324,7 @@ def test_takes_over_the_connection_of_a_crashed_driver(make_link):
 def test_does_not_take_a_connected_robot_without_being_told(make_link):
     bleak = FakeBleak(visible=False)
     held_by_system(bleak, 'AA:BB:CC:DD:EE:FF')
-    link = make_link(bleak, max_backoff=0.5)
+    link = make_link(bleak, max_backoff=0.5, scan_timeout=0.5)
     wait(lambda: 'AA:BB:CC:DD:EE:FF is still connected' in link.detail)
     assert not bleak.clients
     bleak.visible = True                        # another robot, free to connect to
@@ -324,3 +350,32 @@ def test_finds_open_connections_with_the_bleak_of_ubuntu_24_04(make_link, monkey
     link = make_link(bleak, address='AA:BB:CC:DD:EE:FF')
     wait(lambda: link.connected)
     assert bleak.scans == 0 and bleak.clients[0].device.details['path'] == '/c'
+
+
+def test_a_dot_is_not_connected_to_by_mistake(make_link):
+    bleak = FakeBleak(robots=[('Dot', 'AA:00:00:00:00:01', -40)])
+    link = make_link(bleak, max_backoff=0.5, scan_timeout=0.5)
+    wait(lambda: bleak.scans >= 2)
+    assert not bleak.clients and not link.connected
+    bleak.robots.append(('Kitty', 'AA:00:00:00:00:02', -80))   # a renamed Dash
+    wait(lambda: link.connected)
+    assert link.device_address == 'AA:00:00:00:00:02'
+
+
+def test_several_robots_known_name_then_strongest_signal(make_link):
+    bleak = FakeBleak(robots=[('Kitty', 'AA:00:00:00:00:02', -40),
+                              ('Dash', 'AA:00:00:00:00:03', -80),
+                              ('Dash', 'AA:00:00:00:00:04', -55)])
+    link = make_link(bleak)
+    wait(lambda: link.connected)
+    assert link.device_address == 'AA:00:00:00:00:04'
+    assert '3 robots found' in link.detail
+    assert 'set address to choose' in link.detail
+
+
+def test_explicit_name_selects_that_robot(make_link):
+    bleak = FakeBleak(robots=[('Dash', 'AA:00:00:00:00:03', -40),
+                              ('Kitty', 'AA:00:00:00:00:02', -80)])
+    link = make_link(bleak, name='Kitty')
+    wait(lambda: link.connected)
+    assert link.device_address == 'AA:00:00:00:00:02'

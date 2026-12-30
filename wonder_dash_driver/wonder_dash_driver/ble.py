@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 import importlib
+import re
 import threading
 import time
 
@@ -26,7 +27,15 @@ class BleLink(Link):
 
     def __init__(self, address='', name='Dash', scan_timeout=8.0, max_backoff=10.0,
                  bleak=None):
-        """Use ``address`` if given, otherwise the first robot that matches."""
+        """
+        Use ``address`` if given, otherwise the best-matching robot.
+
+        With several robots nearby, a known Dash name beats a renamed
+        robot and the strongest signal wins within each group; set
+        ``address`` to choose one yourself. A robot named Dot or Cue is
+        skipped unless ``address`` or ``name`` asks for it: Dash and Dot
+        advertise the same service, and this driver drives a Dash.
+        """
         if bleak is None:
             import bleak
         self._bleak = bleak
@@ -44,6 +53,7 @@ class BleLink(Link):
         self._wake = None
         self._thread = threading.Thread(target=self._run, name='dash-ble', daemon=True)
         self.detail = 'not started'
+        self._several = ''   # note when a scan found more than one robot
         self.device_address = ''    # of the robot found last
 
     # --- called from the driver thread ---
@@ -124,12 +134,95 @@ class BleLink(Link):
         while not self._finished() and self._loop.time() < deadline:
             await asyncio.sleep(min(0.1, seconds))
 
-    def _matches(self, device, advertisement):
+    # Names of Wonder robots that are not a Dash. They advertise the same
+    # service as Dash (Dot does; Cue is unverified), so matching the
+    # service alone could connect to one and send it drive commands.
+    NOT_DASH = ('Dot', 'Cue')
+    # 'Dashet' is the name some Dash units advertise.
+    DASH_NAMES = {'Dash', 'Dashet'}
+
+    def _is_not_dash(self, names):
+        return any(name and re.fullmatch(r'(?i)(dot|cue)([\s\-_].*)?', name)
+                   for name in names)
+
+    def _rank(self, device, advertisement):
+        """
+        How well a scanned device matches, best first, or None.
+
+        The robot connected to before ranks first, so a reconnect does
+        not switch robots. Then a known Dash name, then any robot found
+        by its service, then a name match without the service. Within a
+        group the strongest signal wins; it is usually the nearest.
+        An explicit ``name`` other than the default selects by name only.
+        """
         if self._address:
-            return device.address.upper() == self._address
+            return (0, 0) if device.address.upper() == self._address else None
+        names = {device.name, advertisement.local_name}
+        by_name = bool(self._name) and any(
+            name and name.startswith(self._name) for name in names)
+        if self._name not in ('', 'Dash'):
+            if not by_name:
+                return None
+        elif self._is_not_dash(names):
+            return None
         uuids = [u.lower() for u in advertisement.service_uuids or ()]
-        name = advertisement.local_name or device.name or ''
-        return protocol.SERVICE_UUID in uuids or bool(self._name and name.startswith(self._name))
+        by_service = protocol.SERVICE_UUID in uuids
+        if not (by_service or by_name):
+            return None
+        if device.address == self.device_address:
+            group = 0
+        elif names & self.DASH_NAMES:
+            group = 1
+        elif by_service:
+            group = 2
+        else:
+            group = 3
+        rssi = advertisement.rssi
+        return group, -(rssi if rssi not in (None, 127) else -999)
+
+    def _select(self, scanned):
+        """Pick one robot from a scan; note in ``detail`` if there were several."""
+        ranked = sorted(
+            ((rank, device) for device, adv in scanned.values()
+             if (rank := self._rank(device, adv)) is not None),
+            key=lambda pair: (pair[0], pair[1].address))
+        self._several = ''
+        if not ranked:
+            return None
+        if len(ranked) > 1:
+            found = ', '.join(f'{d.name or "unnamed"} ({d.address})'
+                              for _, d in ranked)
+            self._several = (f'{len(ranked)} robots found: {found}; '
+                             'set address to choose another')
+        return ranked[0][1]
+
+    async def _scan(self):
+        """
+        Collect advertisements, stopping early once a Dash is in sight.
+
+        Ranking several robots needs a look at all of them, but waiting
+        the whole scan timeout on every connect would slow startup and
+        reconnects. A known Dash name plus a short grace period to hear
+        the others is enough; a renamed robot may take the full timeout.
+        """
+        scanned = {}
+        seen_dash_at = None
+
+        def heard(device, advertisement):
+            nonlocal seen_dash_at
+            scanned[device.address] = (device, advertisement)
+            names = {device.name, advertisement.local_name}
+            if seen_dash_at is None and names & self.DASH_NAMES:
+                seen_dash_at = self._loop.time()
+
+        deadline = self._loop.time() + self._scan_timeout
+        async with self._bleak.BleakScanner(heard):
+            while not self._finished() and self._loop.time() < deadline:
+                if seen_dash_at is not None \
+                        and self._loop.time() - seen_dash_at > 1.0:
+                    break
+                await asyncio.sleep(0.05)
+        return scanned
 
     async def _find(self):
         """Return the robot to connect to, or None and say why in ``detail``."""
@@ -137,8 +230,18 @@ class BleLink(Link):
         if left_open and self._address:
             return left_open
         self.detail = 'scanning'
-        device = await self._bleak.BleakScanner.find_device_by_filter(
-            self._matches, timeout=self._scan_timeout)
+        if self._address:
+            device = await self._bleak.BleakScanner.find_device_by_address(
+                self._address, timeout=self._scan_timeout)
+        else:
+            scanned = await self._scan()
+            device = self._select(scanned)
+            if device is None and any(
+                    self._is_not_dash({d.name, adv.local_name})
+                    for d, adv in scanned.values()):
+                self.detail = ('only a Dot or Cue found, not connecting to it: '
+                               'set name or address to override')
+                return None
         if device is None and left_open:
             # It may belong to another program, so do not take it without being told to.
             self.detail = (f'no free robot found, but {left_open.address} is still connected to '
@@ -203,6 +306,8 @@ class BleLink(Link):
             self._pending.clear()
             self._velocity = None
             self.detail = f'connected to {device.address}'
+            if self._several:
+                self.detail += f' ({self._several})'
             self.sessions += 1
             self._emit(EventKind.CONNECTED)
             self.connected = True

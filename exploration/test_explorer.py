@@ -575,10 +575,19 @@ class Bleak:
 
         class BleakScanner:
 
-            @staticmethod
-            async def find_device_by_filter(_match, timeout):
+            def __init__(self, callback=None):
+                self.callback = callback
+
+            async def __aenter__(self):
                 await asyncio.sleep(0.5)
-                return SimpleNamespace(address='AA:BB:CC:DD:EE:FF', name='Dash')
+                device = SimpleNamespace(address='AA:BB:CC:DD:EE:FF', name='Dash')
+                self.callback(device, SimpleNamespace(
+                    service_uuids=[protocol.SERVICE_UUID],
+                    local_name='Dash', rssi=-60))
+                return self
+
+            async def __aexit__(self, *_):
+                pass
 
         class BleakClient:
 
