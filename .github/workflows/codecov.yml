@@ -1,0 +1,42 @@
+name: Codecov
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Python coverage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install "bleak==0.21.1" pytest pytest-cov opencv-python-headless numpy
+      - name: Run tests with coverage
+        env:
+          PYTHONPATH: wonder_dash_driver
+        run: >-
+          python -m pytest wonder_dash_driver/test tools/test exploration/test -q
+          --cov=wonder_dash_driver/wonder_dash_driver
+          --cov=tools
+          --cov=exploration
+          --cov-report=xml:coverage.xml
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+          files: ./coverage.xml
+          fail_ci_if_error: true
