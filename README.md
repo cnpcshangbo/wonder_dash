@@ -22,6 +22,14 @@
   <a href="https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video"><img src="https://img.shields.io/badge/%F0%9F%A4%97_Hugging_Face-dataset-yellow" alt="Hugging Face dataset"></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/cnpcshangbo/wonder_dash/commits/main"><img src="https://img.shields.io/github/last-commit/cnpcshangbo/wonder_dash" alt="Last commit"></a>
+  <a href="https://github.com/cnpcshangbo/wonder_dash/graphs/contributors"><img src="https://img.shields.io/github/contributors/cnpcshangbo/wonder_dash" alt="Contributors"></a>
+  <a href="https://github.com/cnpcshangbo/wonder_dash/pulse"><img src="https://img.shields.io/github/commit-activity/m/cnpcshangbo/wonder_dash" alt="Commit activity"></a>
+  <a href="https://github.com/cnpcshangbo/wonder_dash/issues"><img src="https://img.shields.io/github/issues/cnpcshangbo/wonder_dash" alt="Open issues"></a>
+  <img src="https://img.shields.io/github/languages/top/cnpcshangbo/wonder_dash" alt="Top language">
+</p>
+
 Drive a Wonder Workshop Dash robot from ROS 2. Strap a phone to it with rubber bands, and you can
 teach and test odometry, mapping and exploration with the pair. There's nothing to build.
 
