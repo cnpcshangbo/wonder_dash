@@ -29,7 +29,9 @@ jobs:
         env:
           PYTHONPATH: wonder_dash_driver
         run: >-
-          python -m pytest wonder_dash_driver/test tools/test exploration/test -q
+          python -m pytest wonder_dash_driver/test tools exploration -q
+          --ignore wonder_dash_driver/test/test_flake8.py
+          --ignore wonder_dash_driver/test/test_pep257.py
           --cov=wonder_dash_driver/wonder_dash_driver
           --cov=tools
           --cov=exploration
