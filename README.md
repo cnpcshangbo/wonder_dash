@@ -5,6 +5,23 @@
 
 # wonder_dash
 
+<p align="center">
+  <a href="https://github.com/cnpcshangbo/wonder_dash/actions/workflows/ci.yml"><img src="https://github.com/cnpcshangbo/wonder_dash/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://build.ros2.org/job/Jdev__wonder_dash__ubuntu_noble_amd64/"><img src="https://build.ros2.org/buildStatus/icon?job=Jdev__wonder_dash__ubuntu_noble_amd64" alt="ROS 2 Jazzy dev build"></a>
+  <a href="https://build.ros2.org/job/Rdev__wonder_dash__ubuntu_resolute_amd64/"><img src="https://build.ros2.org/buildStatus/icon?job=Rdev__wonder_dash__ubuntu_resolute_amd64" alt="ROS 2 Rolling dev build"></a>
+  <a href="https://github.com/cnpcshangbo/wonder_dash/releases"><img src="https://img.shields.io/github/v/release/cnpcshangbo/wonder_dash" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/cnpcshangbo/wonder_dash" alt="License: Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ros/rosdistro/pull/56502"><img src="https://img.shields.io/badge/ROS_2-Jazzy_%7C_Lyrical_%7C_Rolling-blue" alt="ROS 2 Jazzy, Lyrical and Rolling (CI)"></a>
+  <img src="https://img.shields.io/badge/Python-3.12_%7C_3.13-blue" alt="Python 3.12 and 3.13">
+  <a href="https://cnpcshangbo.github.io/wonder_dash/"><img src="https://img.shields.io/badge/docs-GitHub_Pages-brightgreen" alt="Documentation"></a>
+  <a href="datasets/dash-exploration"><img src="https://img.shields.io/badge/dataset-CC_BY_4.0-lightgrey" alt="Dataset: CC BY 4.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.25737084"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25737084-blue" alt="DOI 10.5281/zenodo.25737084"></a>
+  <a href="https://huggingface.co/datasets/cnpcshangbo/dash-exploration-video"><img src="https://img.shields.io/badge/%F0%9F%A4%97_Hugging_Face-dataset-yellow" alt="Hugging Face dataset"></a>
+</p>
+
 Drive a Wonder Workshop Dash robot from ROS 2. Strap a phone to it with rubber bands, and you can
 teach and test odometry, mapping and exploration with the pair. There's nothing to build.
 
