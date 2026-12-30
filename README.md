@@ -61,6 +61,18 @@ You need one Dash, a computer with Bluetooth LE, and, for pose and camera, a pho
 on its front with rubber bands. Nothing has to be assembled, soldered or printed.
 [Hardware](docs/hardware.md) explains the mounting and which app to use.
 
+## Installation status
+
+| Route | Status |
+|---|---|
+| Source (git clone + colcon) | Available now — see Quickstart below |
+| Docker / Podman | Available now — see Quickstart below |
+| ROS 2 Rolling / Jazzy index (source) | Merged into rosdistro; ROS Index page syncing |
+| apt (`ros-rolling-wonder-dash-*`) | Bloom release in review |
+| Humble / Kilted / Lyrical index | Pull requests open |
+| PyPI (`wonder-dash-driver`, non-ROS core) | Prepared, not yet published |
+| AUR / conda (RoboStack) | Planned after the bloom release |
+
 ## Quickstart
 
 ### Without a robot
