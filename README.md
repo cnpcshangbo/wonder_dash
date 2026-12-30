@@ -72,7 +72,7 @@ program drove here, not the one in this repository.
 
 | | State |
 |---|---|
-| Drive, sensors, lights and sounds through ROS 2 | Works. The driver of release 0.1.0 has made [six short moves](docs/results-driver.md#the-driver-of-release-010) with one real Dash, on 2026-12-28: straight on, left and right, about 3 seconds each, and it stopped by itself every time. Since then `main` has a new way to find the robot, and that part hasn't met a real one yet. Lights, sounds and driving a given distance have only been tried on the robot with an older version |
+| Drive, sensors, lights and sounds through ROS 2 | Works. The driver of release 0.1.0 has made [six short moves](docs/results-driver.md#the-driver-of-release-010) with one real Dash, on 2026-12-28: straight on, left and right, about 3 seconds each, and it stopped by itself every time. On 2026-12-30 the driver on `main`, which finds the robot in a new way, connected to the right Dash without an address. [Driving with it](docs/results-driver.md#the-driver-on-main) didn't pass our test: Dash ran into something, and in two of eight moves it took more than 1 second to stand still, 1.3 seconds at most. Lights, sounds and driving a given distance have only been tried on the robot with an older version |
 | Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
 | Odometry | Works, with a wheel size that comes from a single measurement |
 | Frontier exploration | Real runs of up to [300 s](docs/results-exploration.md#two-runs-in-the-evening), all with other versions; the one here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |

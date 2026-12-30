@@ -1,14 +1,58 @@
 # Driver tests on a real robot
 
+## The driver on main
+
+One Dash, 2026-12-30, ROS 2 Jazzy in a container on Fedora. Since release 0.1.0 the driver has a
+new way to find the robot (commit 9b3e260): with no `address` set, it compares all the robots it
+hears and skips a Dot or a Cue. The search was logged and the drives were recorded. Distances and
+angles come from the robot's own sensors, times from when the computer received the data. No tape
+was used, and nobody has repeated this independently.
+
+Finding the robot worked. Without an address the driver connected to the right Dash. Then we
+cut the connection from the computer while the robot stood still. After 2.4 s it was connected to
+the same Dash again. No other robot was in reach, so skipping a Dot and choosing between two
+robots have still only been tested without a robot.
+
+The six moves were not completed. A script was to make six short moves, with `address` set,
+and check after each one that Dash stood still within 1 s of the last `cmd_vel`. It gave up twice
+because that took too long: at the third move of the first try and at the fifth of the second.
+
+| Try | Move | In all | After the last `cmd_vel` | Still after |
+|---|---|---|---|---|
+| 1 | 0.1 m/s, blocked | 0.323 m by the wheels, too much | 6.6 cm by the wheels | 0.76 s |
+| 1 | `angular.z` 0.5, bump reported | 103.8° left | 34° | 0.96 s |
+| 1 | `angular.z` -0.5 | 98.8° right | 25° | **1.04 s** |
+| 2 | 0.1 m/s | 0.324 m | 7.1 cm | 0.82 s |
+| 2 | `angular.z` 0.5 | 93.4° left | 19° | 0.74 s |
+| 2 | `angular.z` -0.5 | 95.2° right | 21° | 0.98 s |
+| 2 | 0.1 m/s | 0.325 m | 6.6 cm | 0.82 s |
+| 2 | `angular.z` 0.5 | 95.5° left | 24° | **1.30 s** |
+
+The floor wasn't clear, and Dash ran into something. In the first move its right wheel stood
+still after 0.20 m, while the left one went on to 0.45 m and the robot didn't turn. The odometry
+averages the two wheels. In the second move the robot reported a bump or a stalled wheel. The front
+infrared sensors showed 0.06 m in all three moves of the first try, which is what they show when
+they touch something. The driver doesn't stop for any of this, and our script didn't check it.
+
+For the second try Dash was picked up and put down again. In its first four moves the wheels turned
+as they should and no bump was reported, and all four met the limit. In the fifth the front sensors
+showed 0.06 m again. On 2026-12-28 they had seen nothing at all.
+
+In both late cases the script then sent an emergency stop, 1.04 s and 1.02 s after the last
+`cmd_vel`. Data that came in after the second one still showed Dash turning.
+
+We don't know yet why those two took so long. Something was close to the front both times. The
+sensor data also had longer gaps than on 2026-12-28, up to 0.44 s, and gaps of 0.40 s and 0.28 s
+fell into the last stop. So Dash may have stopped earlier than the data says, or the command to
+stop may have reached it late. Until that's settled, leave more room around a turning robot than
+the figures of release 0.1.0 suggest.
+
 ## The driver of release 0.1.0
 
 One Dash, 2026-12-28, ROS 2 Jazzy in a container on Fedora, a phone on the front. The driver
 was commit 2c5eec8, and release 0.1.0 has the same driver code. Both runs were recorded, the second
 one filmed as well. Distances and angles are the robot's own; no tape was used, and nobody has
 repeated this independently.
-
-The driver on `main` has changed since. With no `address` set, it now compares all the robots it
-hears and skips a Dot or a Cue (commit 9b3e260). That part has only been tested without a robot.
 
 | # | Test | First run | Second run |
 |---|---|---|---|

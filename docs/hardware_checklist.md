@@ -135,8 +135,9 @@ Put the values from part A in a copy of `dash.yaml` and start with
 `ros2 bag record -a`. Keep the robot on the floor unless a test says otherwise: the driver
 refuses to move while it is lifted.
 
-B1 to B3 were done on 2026-12-28 with the driver of release 0.1.0. The status of all others is of
-2026-12-25, with an older version. For the numbers see
+B1 to B3 were done on 2026-12-28 with the driver of release 0.1.0. On 2026-12-30 the driver on
+`main` missed the limit of 1 s in two of eight moves, on a floor that wasn't clear. The status of
+all others is of 2026-12-25, with an older version. For the numbers see
 [Driver tests on a real robot](results-driver.md).
 
 While you record, give `ros2 topic pub` the option `-w 2`. Then it waits until both the recorder
