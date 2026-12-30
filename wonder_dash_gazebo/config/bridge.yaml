@@ -1,4 +1,7 @@
 # Same topic names and types as the real driver (namespace dash).
+# Range bridges land on /dash/range_raw/*: the Jazzy bridge turns a
+# no-return (+inf) sample into max_range + 1.0, so range_normalizer
+# republishes /dash/range/* with +inf restored (see that script).
 - ros_topic_name: "/clock"
   gz_topic_name: "/clock"
   ros_type_name: "rosgraph_msgs/msg/Clock"
@@ -19,17 +22,17 @@
   ros_type_name: "sensor_msgs/msg/Imu"
   gz_type_name: "gz.msgs.IMU"
   direction: GZ_TO_ROS
-- ros_topic_name: "/dash/range/front_left"
+- ros_topic_name: "/dash/range_raw/front_left"
   gz_topic_name: "/dash/range/front_left"
   ros_type_name: "sensor_msgs/msg/Range"
   gz_type_name: "gz.msgs.LaserScan"
   direction: GZ_TO_ROS
-- ros_topic_name: "/dash/range/front_right"
+- ros_topic_name: "/dash/range_raw/front_right"
   gz_topic_name: "/dash/range/front_right"
   ros_type_name: "sensor_msgs/msg/Range"
   gz_type_name: "gz.msgs.LaserScan"
   direction: GZ_TO_ROS
-- ros_topic_name: "/dash/range/rear"
+- ros_topic_name: "/dash/range_raw/rear"
   gz_topic_name: "/dash/range/rear"
   ros_type_name: "sensor_msgs/msg/Range"
   gz_type_name: "gz.msgs.LaserScan"

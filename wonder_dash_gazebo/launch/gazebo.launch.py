@@ -50,11 +50,15 @@ def _setup(context):
             'use_sim_time': True,
         }],
         output='screen')
+    # Restore +inf no-return semantics on /dash/range/* (bridge.yaml).
+    range_normalizer = Node(
+        package='wonder_dash_gazebo', executable='range_normalizer.py',
+        parameters=[{'use_sim_time': True}], output='screen')
     rviz = Node(
         package='rviz2', executable='rviz2',
         condition=IfCondition(LaunchConfiguration('rviz')),
         parameters=[{'use_sim_time': True}])
-    return [gazebo, model_publisher, spawn, bridge, rviz]
+    return [gazebo, model_publisher, spawn, bridge, range_normalizer, rviz]
 
 
 def generate_launch_description():

@@ -36,7 +36,10 @@ Gazebo to test physics, environment interaction, and navigation algorithms.
 The range sensors are `gpu_lidar` sensors (Harmonic has no CPU lidar)
 and need a working Gazebo render engine (a GPU desktop, or software GL
 that ogre2 can initialize). On headless machines without one they stay
-silent while the other topics work.
+silent while the other topics work. A no-return reading is `+inf`,
+matching the real driver; the bridge's finite `max_range + 1.0`
+sentinel is normalized away before publishing (the raw bridged topics
+are `/dash/range_raw/*`).
 
 The model geometry is approximate (see `wonder_dash_description`), so
 simulation results are approximate too and must not be used to calibrate
