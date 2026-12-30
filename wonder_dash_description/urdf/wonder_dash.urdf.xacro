@@ -229,12 +229,13 @@
       </sensor>
     </gazebo>
 
-    <!-- Single-beam CPU lidar standing in for each infrared range sensor;
-         range limits match the driver's fitted 0.062-0.30 m. CPU type so
-         headless CI can run it. -->
+    <!-- Single-beam gpu_lidar standing in for each infrared range sensor;
+         range limits match the driver's fitted 0.062-0.30 m. Harmonic
+         does not support CPU lidar (Ray), so gpu_lidar is required and a
+         working render engine is needed for these sensors to publish. -->
     <xacro:macro name="range_sensor" params="link topic">
       <gazebo reference="${p}${link}">
-        <sensor name="${link}" type="lidar">
+        <sensor name="${link}" type="gpu_lidar">
           <always_on>true</always_on>
           <update_rate>20</update_rate>
           <topic>${topic}</topic>

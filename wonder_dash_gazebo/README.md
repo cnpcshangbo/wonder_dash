@@ -33,10 +33,10 @@ cmd_timeout/pause/settle safety logic. Use the fake backend
 (`wonder_dash_bringup` with `backend:=fake`) to test driver logic; use
 Gazebo to test physics, environment interaction, and navigation algorithms.
 
-The range sensors are lidar sensors and need a working Gazebo render
-engine (a GPU desktop, or software GL that ogre2 can initialize). On
-headless machines without one they stay silent while the other topics
-work.
+The range sensors are `gpu_lidar` sensors (Harmonic has no CPU lidar)
+and need a working Gazebo render engine (a GPU desktop, or software GL
+that ogre2 can initialize). On headless machines without one they stay
+silent while the other topics work.
 
 The model geometry is approximate (see `wonder_dash_description`), so
 simulation results are approximate too and must not be used to calibrate
