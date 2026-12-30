@@ -12,6 +12,10 @@
 -->
 <robot name="wonder_dash" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="prefix" default=""/>
+  <!-- true adds the Gazebo plugins and sensors below; RViz and the real
+       robot path are unchanged. Single robot, namespace dash (see
+       wonder_dash_gazebo); prefix is not supported in simulation yet. -->
+  <xacro:arg name="gazebo" default="false"/>
   <xacro:property name="p" value="$(arg prefix)"/>
 
   <!-- Published size and mass -->
@@ -30,7 +34,7 @@
   <xacro:property name="sensor_height" value="0.045"/>
   <!-- Adds up to the published 0.798 kg -->
   <xacro:property name="body_mass" value="0.548"/>
-  <xacro:property name="head_mass" value="0.180"/>
+  <xacro:property name="head_mass" value="0.179"/>
   <xacro:property name="wheel_mass" value="0.030"/>
   <xacro:property name="caster_mass" value="0.010"/>
 
@@ -122,7 +126,10 @@
 
   <!-- Head: pan is counter-clockwise positive, tilt is nose-down positive. -->
   <xacro:property name="head_z" value="${height - head_radius}"/>
-  <link name="${p}head_pan_link"/>
+  <!-- Tiny inertia: without it urdf2sdf drops this link and the head joints. -->
+  <link name="${p}head_pan_link">
+    <xacro:sphere_inertia mass="0.001" radius="0.01"/>
+  </link>
   <joint name="${p}head_pan_joint" type="revolute">
     <parent link="${p}body_link"/>
     <child link="${p}head_pan_link"/>
@@ -156,4 +163,108 @@
                xyz="${length / 2} -0.035 ${sensor_height}"/>
   <xacro:frame name="range_rear_link" yaw="${pi}"
                xyz="${-length / 2} 0 ${sensor_height}"/>
+
+  <xacro:if value="$(arg gazebo)">
+    <!-- Friction: wheels grip, the fixed caster ball must slide or it
+         drags every turn. -->
+    <gazebo reference="${p}left_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+    <gazebo reference="${p}right_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+    <gazebo reference="${p}caster_link"><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+
+    <!-- Limits match dash.yaml (0.2 m/s, 1.0 rad/s) and the fake backend's
+         acceleration caps (0.5 m/s^2, 6 rad/s^2). -->
+    <gazebo>
+      <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+        <left_joint>${p}left_wheel_joint</left_joint>
+        <right_joint>${p}right_wheel_joint</right_joint>
+        <wheel_separation>${track}</wheel_separation>
+        <wheel_radius>${wheel_radius}</wheel_radius>
+        <topic>/dash/cmd_vel</topic>
+        <odom_topic>/dash/odom</odom_topic>
+        <tf_topic>/dash/tf</tf_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>${p}base_link</child_frame_id>
+        <odom_publish_frequency>30</odom_publish_frequency>
+        <min_linear_velocity>-0.2</min_linear_velocity>
+        <max_linear_velocity>0.2</max_linear_velocity>
+        <min_angular_velocity>-1.0</min_angular_velocity>
+        <max_angular_velocity>1.0</max_angular_velocity>
+        <max_linear_acceleration>0.5</max_linear_acceleration>
+        <min_linear_acceleration>-0.5</min_linear_acceleration>
+        <max_angular_acceleration>6.0</max_angular_acceleration>
+        <min_angular_acceleration>-6.0</min_angular_acceleration>
+      </plugin>
+      <plugin filename="gz-sim-joint-state-publisher-system"
+              name="gz::sim::systems::JointStatePublisher">
+        <topic>/dash/joint_states</topic>
+        <joint_name>${p}left_wheel_joint</joint_name>
+        <joint_name>${p}right_wheel_joint</joint_name>
+        <joint_name>${p}head_pan_joint</joint_name>
+        <joint_name>${p}head_tilt_joint</joint_name>
+      </plugin>
+      <!-- The real driver has no head command interface, so the head is
+           only held at 0 here; no command topic is bridged to ROS. -->
+      <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>${p}head_pan_joint</joint_name>
+        <topic>/dash/head_pan_cmd_pos</topic>
+        <initial_position>0</initial_position>
+        <p_gain>10</p_gain>
+      </plugin>
+      <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>${p}head_tilt_joint</joint_name>
+        <topic>/dash/head_tilt_cmd_pos</topic>
+        <initial_position>0</initial_position>
+        <p_gain>10</p_gain>
+      </plugin>
+    </gazebo>
+
+    <gazebo reference="${p}imu_link">
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/dash/imu</topic>
+        <gz_frame_id>${p}imu_link</gz_frame_id>
+      </sensor>
+    </gazebo>
+
+    <!-- Single-beam CPU lidar standing in for each infrared range sensor;
+         range limits match the driver's fitted 0.062-0.30 m. CPU type so
+         headless CI can run it. -->
+    <xacro:macro name="range_sensor" params="link topic">
+      <gazebo reference="${p}${link}">
+        <sensor name="${link}" type="lidar">
+          <always_on>true</always_on>
+          <update_rate>20</update_rate>
+          <topic>${topic}</topic>
+          <gz_frame_id>${p}${link}</gz_frame_id>
+          <lidar>
+            <scan>
+              <horizontal>
+                <samples>1</samples>
+                <resolution>1</resolution>
+                <min_angle>0</min_angle>
+                <max_angle>0</max_angle>
+              </horizontal>
+              <vertical>
+                <samples>1</samples>
+                <resolution>1</resolution>
+                <min_angle>0</min_angle>
+                <max_angle>0</max_angle>
+              </vertical>
+            </scan>
+            <range>
+              <min>0.062</min>
+              <max>0.30</max>
+              <resolution>0.001</resolution>
+            </range>
+          </lidar>
+        </sensor>
+      </gazebo>
+    </xacro:macro>
+    <xacro:range_sensor link="range_front_left_link" topic="/dash/range/front_left"/>
+    <xacro:range_sensor link="range_front_right_link" topic="/dash/range/front_right"/>
+    <xacro:range_sensor link="range_rear_link" topic="/dash/range/rear"/>
+  </xacro:if>
 </robot>
