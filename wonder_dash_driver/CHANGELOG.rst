@@ -2,8 +2,8 @@
 Changelog for package wonder_dash_driver
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.1.0 (2026-12-30)
+------------------
 * First version: driver for the Dash robot over Bluetooth LE, and a simulated robot.
 * ``cmd_vel``, odometry, IMU, infrared ranges, buttons, joint states, diagnostics, lights and
   sounds, and actions to drive a distance and turn an angle.
