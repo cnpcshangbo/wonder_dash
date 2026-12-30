@@ -11,6 +11,8 @@
   <a href="https://build.ros2.org/job/Rdev__wonder_dash__ubuntu_resolute_amd64/"><img src="https://build.ros2.org/buildStatus/icon?job=Rdev__wonder_dash__ubuntu_resolute_amd64" alt="ROS 2 Rolling dev build"></a>
   <a href="https://github.com/cnpcshangbo/wonder_dash/releases"><img src="https://img.shields.io/github/v/release/cnpcshangbo/wonder_dash" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/cnpcshangbo/wonder_dash" alt="License: Apache-2.0"></a>
+  <a href="https://codecov.io/gh/cnpcshangbo/wonder_dash"><img src="https://codecov.io/gh/cnpcshangbo/wonder_dash/branch/main/graph/badge.svg" alt="Coverage"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/cnpcshangbo/wonder_dash"><img src="https://api.scorecard.dev/projects/github.com/cnpcshangbo/wonder_dash/badge" alt="OpenSSF Scorecard"></a>
 </p>
 
 <p align="center">
