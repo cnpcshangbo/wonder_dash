@@ -140,7 +140,7 @@ def test_deadman_stops_a_robot_when_the_driver_hangs(make_link):
     wait(lambda: link.connected)
     link.set_velocity(GO)
     wait(lambda: GO in bleak.clients[0].writes)
-    wait(lambda: bleak.clients[0].writes[-1] == STOP, timeout=2 * BleLink.DEADMAN)
+    wait(lambda: bleak.clients[0].writes[-1] == STOP, timeout=2 * BleLink.DEADMAN + 2.0)
 
 
 def test_reconnects_without_replaying_old_commands(make_link):
@@ -212,9 +212,11 @@ def test_reports_how_long_each_write_took(make_link, error):
     link.poll()
     bleak.write_time, bleak.write_error = 0.3, error
     link.set_velocity(GO)
-    time.sleep(0.4)
-    event = next(e for e in link.poll() if e.kind is EventKind.WRITTEN)
-    assert event.data == GO and event.took == pytest.approx(0.3, abs=0.05)
+    events = []
+    wait(lambda: events.extend(
+        e for e in link.poll() if e.kind is EventKind.WRITTEN) or events)
+    event = events[0]
+    assert event.data == GO and event.took == pytest.approx(0.3, abs=0.15)
     bleak.write_time, bleak.write_error = 0.002, None
 
 

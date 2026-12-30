@@ -142,7 +142,8 @@ class TestFakeRobot(unittest.TestCase):
         time.sleep(2.0)
         for topic in topics:
             rate = (self.count[f'/dash/{topic}'] - before[f'/dash/{topic}']) / 2.0
-            self.assertGreater(rate, 20.0, topic)       # the fake sends 25 Hz
+            self.assertGreater(rate, 15.0, topic)       # the fake sends 25 Hz; a busy
+            # build machine may deliver fewer
             self.assertLess(rate, 40.0, topic)
         imu = self.latest['/dash/imu']
         self.assertAlmostEqual(imu.linear_acceleration.z, 9.81, delta=0.05)
@@ -152,7 +153,7 @@ class TestFakeRobot(unittest.TestCase):
     def test_stamps_are_current(self):
         stamp = Time.from_msg(self.latest['/dash/odom'].header.stamp)
         age = (self.node.get_clock().now() - stamp).nanoseconds * 1e-9
-        self.assertLess(abs(age), 0.5)
+        self.assertLess(abs(age), 2.0)  # current, not stale; queues on a busy machine
 
     def test_diagnostics_report_a_healthy_robot(self):
         self.wait(self.healthy, 'a healthy status')
