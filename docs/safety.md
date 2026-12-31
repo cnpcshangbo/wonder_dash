@@ -50,9 +50,12 @@ What the driver does about it:
   `bluetoothctl disconnect <address>` or pick the robot up. The emergency stop is off
   after a restart.
 - New connections drop: five of our first ten did and three of five on 2026-12-28, all within
-  2.0 to 2.6 s of connecting, cause unknown. So the driver sends only stops for the first 3 s. On
-  2026-12-28 it connected again by itself each time and the robot stood still, but no program was
-  asking it to move. The wait hasn't been tested against a command on a real robot yet.
+  2.0 to 2.6 s of connecting, cause unknown. So the driver sends only stops for the first 3 s. That
+  isn't always enough. On 2026-12-30 three of eight dropped, and the driver noticed one of them only
+  after 4.5 s. Wait 10 s after connecting before you drive, or put `settle_time: 10.0` in a copy of
+  `dash.yaml` and pass that with `params_file:=`. After the six drops of 2026-12-28 and 2026-12-30
+  the driver connected again by itself and the robot stood still, but no program was asking it to
+  move. The wait hasn't been tested against a command on a real robot yet.
 
 Drive only where a runaway robot is safe, stay within reach, and be ready to pick it up.
 The infrared sensors do not stop the robot, and it can't see stairs or table edges.
@@ -82,8 +85,8 @@ program](https://github.com/cnpcshangbo/wonder_dash/blob/main/exploration/README
 
 ## Bluetooth and network
 
-- In our tests Dash accepted a connection without pairing. The driver takes the first Dash it
-  finds, so give `address` when there are several.
+- In our tests Dash accepted a connection without pairing. Without `address` the
+  driver takes the Dash with the strongest signal, so give `address` when there are several.
 - ROS 2 has no password either: see
   [Keep robots apart on one network](install.md#keep-robots-apart-on-one-network).
 - The phone app streams its camera over Wi-Fi. Use a private network.

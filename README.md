@@ -72,7 +72,7 @@ program drove here, not the one in this repository.
 
 | | State |
 |---|---|
-| Drive, sensors, lights and sounds through ROS 2 | Works. The driver of release 0.1.0 has made [six short moves](docs/results-driver.md#the-driver-of-release-010) with one real Dash, on 2026-12-28: straight on, left and right, about 3 seconds each, and it stopped by itself every time. On 2026-12-30 the driver on `main`, which finds the robot in a new way, connected to the right Dash without an address. [Driving with it](docs/results-driver.md#the-driver-on-main) didn't pass our test: Dash ran into something, and in two of eight moves it took more than 1 second to stand still, 1.3 seconds at most. Lights, sounds and driving a given distance have only been tried on the robot with an older version |
+| Drive, sensors, lights and sounds through ROS 2 | Works. The driver of release 0.1.0 has made [six short moves](docs/results-driver.md#the-driver-of-release-010) with one real Dash, on 2026-12-28: straight on, left and right, about 3 seconds each, and it stopped by itself every time. On 2026-12-30 the driver on `main`, which finds the robot in a new way, connected to the right Dash without an address, with no other robot in reach. [Driving with it](docs/results-driver.md#the-driver-on-main) passed at the second attempt: six short moves on a clear floor, and within 1 second of the last command it stood still each time. The first attempt, earlier that day, had failed. Dash ran into something, and in two of eight moves it took longer to stop, 1.3 seconds at most. Lights, sounds and driving a given distance have only been tried on the robot with an older version |
 | Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
 | Odometry | Works, with a wheel size that comes from a single measurement |
 | Frontier exploration | Real runs of up to [300 s](docs/results-exploration.md#two-runs-in-the-evening), all with other versions; the one here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
@@ -148,7 +148,7 @@ Open <http://127.0.0.1:8770>, press *Prepare*, wait until it says READY, then pr
 1. Read [Safety](docs/safety.md). Clear the floor and close it off.
 2. [Install](docs/install.md) on Ubuntu 24.04, or start the container with access to Bluetooth.
 3. Close the official app, because Dash accepts only one connection at a time.
-4. Start the driver. It connects to the first Dash it finds and prints its address:
+4. Start the driver. It connects to the Dash with the strongest signal and prints its address:
 
    ```bash
    ros2 launch wonder_dash_bringup dash.launch.py
@@ -156,8 +156,9 @@ Open <http://127.0.0.1:8770>, press *Prepare*, wait until it says READY, then pr
 
    From then on add `address:=AA:BB:CC:DD:EE:FF` with that address. It picks the right robot, and
    without it the driver can't stop the robot after a crash.
-5. Drive from the keyboard, in a second terminal. Hold the key down; the robot stops half a second
-   after you let go:
+5. Wait 10 s after it has connected, because [new connections sometimes
+   drop](docs/safety.md#when-the-robot-does-not-stop-by-itself). Then drive from the keyboard, in a
+   second terminal. Hold the key down; the robot stops half a second after you let go:
 
    ```bash
    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \

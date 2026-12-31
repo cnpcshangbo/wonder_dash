@@ -136,9 +136,12 @@ Put the values from part A in a copy of `dash.yaml` and start with
 refuses to move while it is lifted.
 
 B1 to B3 were done on 2026-12-28 with the driver of release 0.1.0. On 2026-12-30 the driver on
-`main` missed the limit of 1 s in two of eight moves, on a floor that wasn't clear. The status of
-all others is of 2026-12-25, with an older version. For the numbers see
-[Driver tests on a real robot](results-driver.md).
+`main` first missed the limit of 1 s in two of eight moves, on a floor that wasn't clear. Later that
+day it passed on a clear floor. The status of all others is of 2026-12-25, with an older version.
+For the numbers see [Driver tests on a real robot](results-driver.md).
+
+Clear at least 1 m on every side before you start: a robot that touches something fails B2 and B3
+for the wrong reason. After each start of the driver, wait 10 s before the first command.
 
 While you record, give `ros2 topic pub` the option `-w 2`. Then it waits until both the recorder
 and the driver are listening. Without it the first second or two of a command can get lost, and the
@@ -150,9 +153,9 @@ ros2 topic pub -w 2 -r 10 --times 30 /dash/cmd_vel geometry_msgs/msg/Twist "{lin
 
 | # | Test | Passes when | Status |
 |---|---|---|---|
-| B1 | `ros2 topic hz /dash/odom` for 60 s | Steady rate, no gap over 0.5 s | Passed 2026-12-28 |
-| B2 | Publish `cmd_vel` 0.1 m/s, then stop publishing | Stands still within 1 s: 0.5 s of waiting, then braking | Passed 2026-12-28 |
-| B3 | `angular.z` 0.5, then -0.5 | Turns left, then right | Passed 2026-12-28 |
+| B1 | `ros2 topic hz /dash/odom` for 60 s | Steady rate, no gap over 0.5 s | Passed 2026-12-28 and 2026-12-30 |
+| B2 | Publish `cmd_vel` 0.1 m/s, then stop publishing | Stands still within 1 s: 0.5 s of waiting, then braking | Passed 2026-12-28 and 2026-12-30 |
+| B3 | `angular.z` 0.5, then -0.5 | Turns left, then right | Passed 2026-12-28 and 2026-12-30 |
 | B4 | `drive_distance` 0.5, five times | Mean error under 5%, by tape measure | Repeat: once, without a tape |
 | B5 | `turn` 1.5708 and -1.5708, five times each | Mean error under 5° | Repeat: the driver reported the angle too early |
 | B6 | Four sides of a 0.5 m square, back to the start | Write down position and heading error by tape measure, and what `odom` claimed | Repeat: real error not measured |
@@ -163,7 +166,7 @@ ros2 topic pub -w 2 -r 10 --times 30 /dash/cmd_vel geometry_msgs/msg/Twist "{lin
 | B11 | White and dark objects at 5, 10, 20, 30 cm from each sensor, by tape measure | Write down reflectance and range | Repeat, see below. Rear: to do |
 | B12 | Button, light and sound, one of each | They work | Light and sound passed. Button: to do |
 | B13 | Turn on the spot, then `pkill -9 -f dash_driver` | The driver starts again by itself and stops the robot. Write down how long that takes. It stays still although `cmd_vel` goes on | To do |
-| B14 | Start the driver ten times and drive for 10 s each | Any drop comes within `settle_time`, before the robot moves | To do |
+| B14 | Start the driver ten times and drive for 10 s each | Any drop comes within `settle_time`, before the robot moves | To do. One drop on 2026-12-30 was noticed only after 4.5 s, too late for the default of 3 s |
 
 The limits in B4 and B5 are proposals, not requirements.
 

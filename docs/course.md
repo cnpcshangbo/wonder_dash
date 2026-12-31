@@ -26,7 +26,7 @@ Low isn't zero. Plan for these:
 | What can happen | What to do |
 |---|---|
 | The robot keeps driving when Bluetooth or the program fails | Closed-off floor, an adult or partner within reach. Read [Safety](safety.md) with the students |
-| New Bluetooth connections drop; five of our first ten did, and three of five on 2026-12-28 | Allow time, start again. The driver waits 3 s before it moves |
+| New Bluetooth connections drop; five of our first ten did, three of five on 2026-12-28 and three of eight on 2026-12-30 | Allow time, start again. The driver waits 3 s before it moves, but one drop was noticed only after 4.5 s: wait 10 s before you drive |
 | Two teams drive each other's robots | One network number per team, and each robot's own `address`. See [Install](install.md#keep-robots-apart-on-one-network) |
 | Many robots in one room | Not tried. Test it before the first lesson |
 | The maker changes the robot's software | Dash's protocol isn't official. Test after every update of the robot |

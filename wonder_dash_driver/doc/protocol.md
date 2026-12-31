@@ -110,8 +110,8 @@ either: in four cases commands had begun 0.4 to 0.8 s before, in the fifth right
 connecting. In the four with a drive command the robot never reacted to it, although
 sensor data kept coming for up to 0.8 s, so a stop would probably not have arrived either.
 The `connection` step of `tools/dash_probe.py` looks for the cause. Until it is known, the
-driver sends only stops for the first 3 s (`settle_time`). It reports the slowest write in
-`/diagnostics`.
+driver sends only stops for the first 3 s (`settle_time`). That isn't always enough: on 2026-12-30
+it noticed one drop only 4.5 s after connecting. It reports the slowest write in `/diagnostics`.
 
 The ROS driver ran on the robot the same day. docs/results-driver.md in the repository
 has the results.
