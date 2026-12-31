@@ -8,6 +8,11 @@ install(PROGRAMS scripts/range_normalizer.py
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  # No simulator needed, so this runs on every distro and headless CI,
+  # unlike the launch test below.
+  ament_add_pytest_test(test_range_normalizer
+    test/test_range_normalizer.py)
   find_package(ament_cmake_ros REQUIRED)
   find_package(launch_testing_ament_cmake REQUIRED)
   # Gazebo is heavy and only validated on Jazzy/Harmonic for now; the
