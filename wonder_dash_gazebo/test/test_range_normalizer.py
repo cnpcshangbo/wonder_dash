@@ -47,3 +47,8 @@ def test_driver_fields_are_set():
     assert out.field_of_view == 0.5
     assert out.min_range == 0.062
     assert out.max_range == 0.30
+
+
+def test_below_range_clamps_to_min_range():
+    for value in (-math.inf, -1.0, 0.0, 0.03):
+        assert normalize(bridged(value)).range == 0.062, value

@@ -32,6 +32,10 @@ def normalize(message):
     out.max_range = message.max_range
     if math.isnan(message.range) or message.range > message.max_range:
         out.range = math.inf
+    elif message.range < message.min_range:
+        # Includes -inf (too close): clamp to min_range so clients
+        # never read a below-range obstacle as clear space.
+        out.range = message.min_range
     else:
         out.range = message.range
     return out
