@@ -73,7 +73,7 @@ program drove here, not the one in this repository.
 | | State |
 |---|---|
 | Drive, sensors, lights and sounds through ROS 2 | Works. The driver of release 0.1.0 has made [six short moves](docs/results-driver.md#the-driver-of-release-010) with one real Dash, on 2026-12-28: straight on, left and right, about 3 seconds each, and it stopped by itself every time. On 2026-12-30 the driver on `main`, which finds the robot in a new way, connected to the right Dash without an address, with no other robot in reach. [Driving with it](docs/results-driver.md#the-driver-on-main) passed at the second attempt: six short moves on a clear floor, and within 1 second of the last command it stood still each time. The first attempt, earlier that day, had failed. Dash ran into something, and in two of eight moves it took longer to stop, 1.3 seconds at most. Lights, sounds and driving a given distance have only been tried on the robot with an older version |
-| Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone |
+| Simulated robot | Works, and needs neither Bluetooth nor a robot. It lives on an empty floor, with no obstacles and no phone. A separate [Gazebo simulation](wonder_dash_gazebo/README.md) for Jazzy also has a room with walls and boxes, but it doesn't run the driver |
 | Odometry | Works, with a wheel size that comes from a single measurement |
 | Frontier exploration | Real runs of up to [300 s](docs/results-exploration.md#two-runs-in-the-evening), all with other versions; the one here hasn't driven a real robot yet. It's a separate Python program in [`exploration/`](exploration), not a ROS 2 node |
 | Finding printed tags with the phone's camera | Worked in a real run, with a newer version than the one here: six [tags](docs/obstacles.md) found while Dash drove, from up to 2.7 m away. Nobody has measured yet whether their places on the map are right |
@@ -95,7 +95,7 @@ on its front with rubber bands. Nothing has to be assembled, soldered or printed
 | Source (git clone + colcon) | Available now, see Quickstart below |
 | Docker / Podman | Available now, see Quickstart below |
 | ROS 2 Rolling / Jazzy / Lyrical index (source) | Merged into rosdistro; ROS Index page syncing |
-| apt (`ros-rolling-wonder-dash-*`) | Bloom release in review |
+| apt (`ros-rolling-wonder-dash-*`) | Bloom pull request open, waiting for the `ros2-gbp` release repository |
 | Kilted | Not listed: it's end-of-life, and rosdistro doesn't add new packages to it |
 | Humble | Not supported: on Ubuntu 22.04 rosdep has no package for the Bluetooth library, `python3-bleak` |
 | PyPI (`wonder-dash-driver`, non-ROS core) | Prepared, not yet published |
