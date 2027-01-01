@@ -94,9 +94,9 @@ on its front with rubber bands. Nothing has to be assembled, soldered or printed
 |---|---|
 | Source (git clone + colcon) | Available now, see Quickstart below |
 | Docker / Podman | Available now, see Quickstart below |
-| ROS 2 Rolling / Jazzy index (source) | Merged into rosdistro; ROS Index page syncing |
+| ROS 2 Rolling / Jazzy / Lyrical index (source) | Merged into rosdistro; ROS Index page syncing |
 | apt (`ros-rolling-wonder-dash-*`) | Bloom release in review |
-| Kilted / Lyrical index | Pull requests open |
+| Kilted | Not listed: it's end-of-life, and rosdistro doesn't add new packages to it |
 | Humble | Not supported: on Ubuntu 22.04 rosdep has no package for the Bluetooth library, `python3-bleak` |
 | PyPI (`wonder-dash-driver`, non-ROS core) | Prepared, not yet published |
 | AUR / conda (RoboStack) | Planned after the bloom release |
